@@ -1,0 +1,1318 @@
+---
+title: "Technical Algorithms & Implementation"
+description: "Deep dive into the mathematical models, statistical algorithms, and technical implementation details powering MedCheck's interaction detection"
+---
+
+## Algorithm Overview
+
+MedCheck employs sophisticated algorithms across multiple domains to provide accurate drug interaction detection. This document details the mathematical models, statistical methods, and implementation strategies that power the system.
+
+<Info>
+  **Technical Depth**: This section is intended for developers, researchers, and technical users who want to understand the underlying computational methods.
+</Info>
+
+## Core Algorithm Categories
+
+```mermaid
+flowchart TD
+    A[Input: Drug Combination] --> B[Search Algorithms]
+    A --> C[Mapping Algorithms]
+    A --> D[Detection Algorithms]
+    A --> E[Classification Algorithms]
+    
+    B --> F[Fuzzy String Matching]
+    B --> G[Phonetic Matching]
+    B --> H[Semantic Search]
+    
+    C --> I[Generic Name Extraction]
+    C --> J[Cross-Database Mapping]
+    C --> K[Composition Analysis]
+    
+    D --> L[RxNorm Integration]
+    D --> M[OpenFDA Statistical Analysis]
+    D --> N[Pattern Recognition]
+    
+    E --> O[Severity Classification]
+    E --> P[Confidence Scoring]
+    E --> Q[Risk Assessment]
+    
+    style B fill:#e1f5fe
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e8f5e8
+```
+
+## Search and Matching Algorithms
+
+### 1. Fuzzy String Matching
+
+<AccordionGroup>
+  <Accordion title="Levenshtein Distance Algorithm" icon="calculator">
+    **Purpose**: Calculate edit distance between medication names for typo tolerance
+    
+    **Mathematical Definition**:
+    ```
+    Let d(i,j) = minimum edit distance between first i characters of string A 
+                 and first j characters of string B
+    
+    d(i,j) = min(
+        d(i-1,j) + 1,     // deletion
+        d(i,j-1) + 1,     // insertion  
+        d(i-1,j-1) + cost // substitution
+    )
+    
+    where cost = 0 if A[i] == B[j], else 1
+    ```
+    
+    **Implementation**:
+    ```javascript
+    function levenshteinDistance(str1, str2) {
+      const matrix = Array(str2.length + 1).fill().map(() => 
+        Array(str1.length + 1).fill(0)
+      );
+      
+      // Initialize base cases
+      for (let i = 0; i <= str1.length; i++) matrix[0][i] = i;
+      for (let j = 0; j <= str2.length; j++) matrix[j][0] = j;
+      
+      // Fill matrix using dynamic programming
+      for (let j = 1; j <= str2.length; j++) {
+        for (let i = 1; i <= str1.length; i++) {
+          const substitutionCost = str1[i-1] === str2[j-1] ? 0 : 1;
+          
+          matrix[j][i] = Math.min(
+            matrix[j-1][i] + 1,           // deletion
+            matrix[j][i-1] + 1,           // insertion
+            matrix[j-1][i-1] + substitutionCost // substitution
+          );
+        }
+      }
+      
+      return matrix[str2.length][str1.length];
+    }
+    ```
+    
+    **Optimization**: Early termination when distance exceeds threshold
+    ```javascript
+    function optimizedLevenshtein(str1, str2, maxDistance) {
+      if (Math.abs(str1.length - str2.length) > maxDistance) {
+        return maxDistance + 1; // Early exit
+      }
+      
+      // ... standard algorithm with early termination
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Jaro-Winkler Similarity" icon="percentage">
+    **Purpose**: Better handling of transpositions common in medication names
+    
+    **Jaro Similarity Formula**:
+    ```
+    jaro(s1, s2) = (1/3) * ((m/|s1|) + (m/|s2|) + ((m-t)/m))
+    
+    where:
+    m = number of matching characters
+    t = number of transpositions
+    matching window = (max(|s1|, |s2|) / 2) - 1
+    ```
+    
+    **Winkler Enhancement**:
+    ```
+    jaroWinkler(s1, s2) = jaro(s1, s2) + (l * p * (1 - jaro(s1, s2)))
+    
+    where:
+    l = length of common prefix (up to 4 characters)
+    p = scaling factor (typically 0.1)
+    ```
+    
+    **Implementation**:
+    ```javascript
+    function jaroWinklerSimilarity(s1, s2) {
+      const jaro = jaroSimilarity(s1, s2);
+      
+      if (jaro < 0.7) return jaro; // No Winkler boost for low similarity
+      
+      // Calculate common prefix length (max 4)
+      let prefixLength = 0;
+      for (let i = 0; i < Math.min(s1.length, s2.length, 4); i++) {
+        if (s1[i] === s2[i]) {
+          prefixLength++;
+        } else {
+          break;
+        }
+      }
+      
+      return jaro + (0.1 * prefixLength * (1 - jaro));
+    }
+    
+    function jaroSimilarity(s1, s2) {
+      if (s1.length === 0 && s2.length === 0) return 1;
+      if (s1.length === 0 || s2.length === 0) return 0;
+      
+      const matchWindow = Math.floor(Math.max(s1.length, s2.length) / 2) - 1;
+      const s1Matches = new Array(s1.length).fill(false);
+      const s2Matches = new Array(s2.length).fill(false);
+      
+      let matches = 0;
+      
+      // Find matches
+      for (let i = 0; i < s1.length; i++) {
+        const start = Math.max(0, i - matchWindow);
+        const end = Math.min(i + matchWindow + 1, s2.length);
+        
+        for (let j = start; j < end; j++) {
+          if (s2Matches[j] || s1[i] !== s2[j]) continue;
+          
+          s1Matches[i] = s2Matches[j] = true;
+          matches++;
+          break;
+        }
+      }
+      
+      if (matches === 0) return 0;
+      
+      // Count transpositions
+      let transpositions = 0;
+      let k = 0;
+      for (let i = 0; i < s1.length; i++) {
+        if (!s1Matches[i]) continue;
+        
+        while (!s2Matches[k]) k++;
+        if (s1[i] !== s2[k]) transpositions++;
+        k++;
+      }
+      
+      return (matches/s1.length + matches/s2.length + 
+              (matches - transpositions/2)/matches) / 3;
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="N-Gram Analysis" icon="grid">
+    **Purpose**: Substring matching for partial medication names
+    
+    **N-Gram Generation**:
+    ```javascript
+    function generateNGrams(text, n) {
+      const grams = [];
+      const normalized = text.toLowerCase().replace(/\s+/g, '');
+      
+      for (let i = 0; i <= normalized.length - n; i++) {
+        grams.push(normalized.substring(i, i + n));
+      }
+      
+      return grams;
+    }
+    
+    function ngramSimilarity(str1, str2, n = 2) {
+      const grams1 = new Set(generateNGrams(str1, n));
+      const grams2 = new Set(generateNGrams(str2, n));
+      
+      const intersection = new Set([...grams1].filter(x => grams2.has(x)));
+      const union = new Set([...grams1, ...grams2]);
+      
+      return intersection.size / union.size; // Jaccard similarity
+    }
+    ```
+    
+    **Weighted N-Gram Scoring**:
+    ```javascript
+    function weightedNGramScore(str1, str2) {
+      const weights = { 1: 0.1, 2: 0.3, 3: 0.4, 4: 0.2 };
+      let totalScore = 0;
+      let totalWeight = 0;
+      
+      for (const [n, weight] of Object.entries(weights)) {
+        const similarity = ngramSimilarity(str1, str2, parseInt(n));
+        totalScore += similarity * weight;
+        totalWeight += weight;
+      }
+      
+      return totalScore / totalWeight;
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### 2. Phonetic Matching Algorithms
+
+<AccordionGroup>
+  <Accordion title="Soundex Algorithm" icon="volume-high">
+    **Purpose**: Match medications that sound similar but are spelled differently
+    
+    **Algorithm Steps**:
+    1. Keep first letter
+    2. Replace consonants with codes (B,F,P,V → 1; C,G,J,K,Q,S,X,Z → 2; etc.)
+    3. Remove vowels, H, W, Y
+    4. Remove duplicates
+    5. Pad/truncate to 4 characters
+    
+    **Implementation**:
+    ```javascript
+    function soundex(word) {
+      const soundexMap = {
+        'b': '1', 'f': '1', 'p': '1', 'v': '1',
+        'c': '2', 'g': '2', 'j': '2', 'k': '2', 'q': '2', 's': '2', 'x': '2', 'z': '2',
+        'd': '3', 't': '3',
+        'l': '4',
+        'm': '5', 'n': '5',
+        'r': '6'
+      };
+      
+      const normalized = word.toLowerCase().replace(/[^a-z]/g, '');
+      if (normalized.length === 0) return '0000';
+      
+      let soundexCode = normalized[0].toUpperCase();
+      
+      for (let i = 1; i < normalized.length; i++) {
+        const code = soundexMap[normalized[i]];
+        if (code && code !== soundexCode[soundexCode.length - 1]) {
+          soundexCode += code;
+        }
+      }
+      
+      return (soundexCode + '000').substring(0, 4);
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Double Metaphone" icon="language">
+    **Purpose**: More accurate phonetic matching for international medication names
+    
+    **Enhanced Algorithm**: Handles European and other language patterns
+    ```javascript
+    function doubleMetaphone(word) {
+      // Simplified implementation focusing on pharmaceutical terms
+      const word_upper = word.toUpperCase();
+      let primary = '';
+      let secondary = '';
+      let current = 0;
+      
+      // Handle silent letters at beginning
+      if (word_upper.match(/^(GN|KN|PN|WR|PS)/)) {
+        current = 1;
+      }
+      
+      // Process each character
+      while (current < word_upper.length) {
+        const char = word_upper[current];
+        
+        switch (char) {
+          case 'C':
+            if (current > 0 && word_upper[current - 1] === 'S' && 
+                'EIY'.includes(word_upper[current + 1])) {
+              // SC before E, I, Y
+              primary += 'S';
+              secondary += 'S';
+            } else if (current + 1 < word_upper.length && 
+                      word_upper[current + 1] === 'H') {
+              // CH
+              if (current === 0 && word_upper.substring(0, 4) === 'CHIA') {
+                primary += 'K';
+                secondary += 'K';
+              } else {
+                primary += 'X';
+                secondary += 'X';
+              }
+              current++;
+            } else {
+              primary += 'K';
+              secondary += 'K';
+            }
+            break;
+            
+          case 'P':
+            if (current + 1 < word_upper.length && word_upper[current + 1] === 'H') {
+              primary += 'F';
+              secondary += 'F';
+              current++;
+            } else {
+              primary += 'P';
+              secondary += 'P';
+            }
+            break;
+            
+          // ... (additional character mappings for pharmaceutical terms)
+        }
+        
+        current++;
+      }
+      
+      return { primary, secondary };
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Generic Name Extraction Algorithms
+
+### 1. Pattern Recognition System
+
+<AccordionGroup>
+  <Accordion title="Regular Expression Patterns" icon="regex">
+    **Multi-Pattern Extraction Strategy**:
+    ```javascript
+    class CompositionParser {
+      constructor() {
+        this.patterns = [
+          // Pattern 1: Drug Name (Strength)
+          {
+            regex: /^([A-Za-z\s]+)\s*\([\d\w\s\.\+\-\/]+\)/,
+            priority: 1,
+            description: "Name with strength in parentheses"
+          },
+          
+          // Pattern 2: Drug Name Strength
+          {
+            regex: /^([A-Za-z\s]+)\s+\d+[\w\s\.\-]*$/,
+            priority: 2,
+            description: "Name followed by strength"
+          },
+          
+          // Pattern 3: Multi-drug combinations
+          {
+            regex: /^([A-Za-z\s]+)\s*\([\d\w\s\.]+\)\s*\+\s*([A-Za-z\s]+)\s*\([\d\w\s\.]+\)/,
+            priority: 3,
+            description: "Two drugs with strengths"
+          },
+          
+          // Pattern 4: Simple combinations
+          {
+            regex: /^([A-Za-z\s]+)\s*\+\s*([A-Za-z\s]+)/,
+            priority: 4,
+            description: "Simple drug combination"
+          },
+          
+          // Pattern 5: Complex multi-drug
+          {
+            regex: /([A-Za-z\s]+?)(?:\s*\d+[\w\s\.\-]*)?(?:\s*\+\s*|$)/g,
+            priority: 5,
+            description: "Multiple drugs separated by plus"
+          }
+        ];
+        
+        this.strengthPatterns = [
+          /\d+(?:\.\d+)?\s*mg/gi,
+          /\d+(?:\.\d+)?\s*mcg/gi,
+          /\d+(?:\.\d+)?\s*g/gi,
+          /\d+(?:\.\d+)?\s*%/gi,
+          /\d+(?:\.\d+)?\s*iu/gi
+        ];
+      }
+      
+      extractGenerics(composition) {
+        const results = [];
+        
+        for (const pattern of this.patterns) {
+          const matches = this.applyPattern(composition, pattern);
+          if (matches.length > 0) {
+            return matches.map(match => this.cleanGenericName(match));
+          }
+        }
+        
+        // Fallback: treat entire string as single generic
+        return [this.cleanGenericName(composition)];
+      }
+      
+      applyPattern(text, pattern) {
+        const matches = [];
+        
+        if (pattern.regex.global) {
+          let match;
+          while ((match = pattern.regex.exec(text)) !== null) {
+            matches.push(match[1]);
+          }
+        } else {
+          const match = text.match(pattern.regex);
+          if (match) {
+            for (let i = 1; i < match.length; i++) {
+              if (match[i]) matches.push(match[i]);
+            }
+          }
+        }
+        
+        return matches;
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Pharmaceutical Salt Removal" icon="filter">
+    **Salt and Ester Cleaning Algorithm**:
+    ```javascript
+    class PharmaceuticalCleaner {
+      constructor() {
+        this.salts = [
+          // Common pharmaceutical salts
+          'Hydrochloride', 'HCl', 'Hydrochloric',
+          'Sulphate', 'Sulfate', 'SO4',
+          'Sodium', 'Na', 'Potassium', 'K',
+          'Citrate', 'Tartrate', 'Maleate', 'Fumarate',
+          'Succinate', 'Phosphate', 'Acetate',
+          'Mesylate', 'Besylate', 'Tosylate',
+          'Calcium', 'Ca', 'Magnesium', 'Mg'
+        ];
+        
+        this.prefixes = [
+          'Mono', 'Di', 'Tri', 'Tetra',
+          'Sesqui', 'Hemi'
+        ];
+        
+        this.suffixes = [
+          'Acid', 'Base', 'Anhydrous', 'Hydrate',
+          'Monohydrate', 'Dihydrate', 'Trihydrate'
+        ];
+      }
+      
+      cleanGenericName(name) {
+        if (!name || typeof name !== 'string') return '';
+        
+        let cleaned = name.trim();
+        
+        // Remove salts
+        this.salts.forEach(salt => {
+          const regex = new RegExp(`\\b${this.escapeRegex(salt)}\\b`, 'gi');
+          cleaned = cleaned.replace(regex, '');
+        });
+        
+        // Remove prefixes
+        this.prefixes.forEach(prefix => {
+          const regex = new RegExp(`^${this.escapeRegex(prefix)}\\s+`, 'gi');
+          cleaned = cleaned.replace(regex, '');
+        });
+        
+        // Remove suffixes
+        this.suffixes.forEach(suffix => {
+          const regex = new RegExp(`\\s+${this.escapeRegex(suffix)}$`, 'gi');
+          cleaned = cleaned.replace(regex, '');
+        });
+        
+        // Normalize whitespace
+        cleaned = cleaned.replace(/\s+/g, ' ').trim();
+        
+        return cleaned.length >= 3 ? cleaned : name; // Fallback to original if too short
+      }
+      
+      escapeRegex(string) {
+        return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Multi-Component Analysis" icon="molecule">
+    **Complex Combination Parsing**:
+    ```javascript
+    class CombinationAnalyzer {
+      analyzeCombination(composition) {
+        const components = this.extractComponents(composition);
+        
+        return {
+          primaryActive: this.identifyPrimary(components),
+          secondaryActives: this.identifySecondary(components),
+          strengths: this.extractStrengths(composition),
+          ratios: this.calculateRatios(components),
+          complexity: this.assessComplexity(components)
+        };
+      }
+      
+      extractComponents(composition) {
+        const separators = ['+', '/', 'and', '&', 'with'];
+        let components = [composition];
+        
+        separators.forEach(sep => {
+          const regex = new RegExp(`\\s*${this.escapeRegex(sep)}\\s*`, 'gi');
+          components = components.flatMap(comp => comp.split(regex));
+        });
+        
+        return components
+          .map(comp => this.parseComponent(comp))
+          .filter(comp => comp.name && comp.name.length >= 3);
+      }
+      
+      parseComponent(componentText) {
+        const strengthMatch = componentText.match(/(\d+(?:\.\d+)?)\s*(mg|mcg|g|%|iu)/i);
+        const nameMatch = componentText.match(/^([A-Za-z\s]+?)(?:\s*\d+|\s*\(|$)/);
+        
+        return {
+          name: nameMatch ? nameMatch[1].trim() : componentText.trim(),
+          strength: strengthMatch ? {
+            value: parseFloat(strengthMatch[1]),
+            unit: strengthMatch[2].toLowerCase()
+          } : null,
+          role: this.determineRole(componentText)
+        };
+      }
+      
+      determineRole(componentText) {
+        const activeKeywords = ['active', 'api', 'ingredient'];
+        const excipientKeywords = ['excipient', 'filler', 'binder', 'coating'];
+        
+        const text = componentText.toLowerCase();
+        
+        if (activeKeywords.some(keyword => text.includes(keyword))) {
+          return 'active';
+        }
+        if (excipientKeywords.some(keyword => text.includes(keyword))) {
+          return 'excipient';
+        }
+        
+        return 'unknown';
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Statistical Analysis Algorithms
+
+### 1. OpenFDA Adverse Event Analysis
+
+<AccordionGroup>
+  <Accordion title="Co-occurrence Statistical Model" icon="chart-line">
+    **Bayesian Co-occurrence Analysis**:
+    ```javascript
+    class AdverseEventAnalyzer {
+      constructor() {
+        this.confidenceThreshold = 0.95;
+        this.minimumReports = 10;
+      }
+      
+      async analyzeInteraction(drug1, drug2) {
+        const [baseline1, baseline2, combined] = await Promise.all([
+          this.getBaselineRates(drug1),
+          this.getBaselineRates(drug2),
+          this.getCombinedRates(drug1, drug2)
+        ]);
+        
+        return this.calculateInteractionMetrics(baseline1, baseline2, combined);
+      }
+      
+      calculateInteractionMetrics(baseline1, baseline2, combined) {
+        const metrics = {};
+        
+        // Calculate elevation factors for each reaction
+        combined.reactions.forEach(reaction => {
+          const reactionName = reaction.term;
+          const combinedRate = reaction.count / combined.totalReports;
+          
+          const baseline1Rate = this.getReactionRate(baseline1, reactionName);
+          const baseline2Rate = this.getReactionRate(baseline2, reactionName);
+          const maxBaselineRate = Math.max(baseline1Rate, baseline2Rate);
+          
+          if (maxBaselineRate > 0) {
+            metrics[reactionName] = {
+              elevationFactor: combinedRate / maxBaselineRate,
+              absoluteRisk: combinedRate,
+              relativeRisk: combinedRate / maxBaselineRate,
+              confidenceInterval: this.calculateConfidenceInterval(
+                reaction.count, combined.totalReports
+              ),
+              significance: this.assessStatisticalSignificance(
+                reaction.count, combined.totalReports, maxBaselineRate
+              )
+            };
+          }
+        });
+        
+        return {
+          reactions: metrics,
+          overallRisk: this.calculateOverallRisk(metrics),
+          confidence: this.calculateOverallConfidence(combined.totalReports, metrics)
+        };
+      }
+      
+      calculateConfidenceInterval(successes, trials, confidenceLevel = 0.95) {
+        const z = this.getZScore(confidenceLevel);
+        const p = successes / trials;
+        const margin = z * Math.sqrt((p * (1 - p)) / trials);
+        
+        return {
+          lower: Math.max(0, p - margin),
+          upper: Math.min(1, p + margin),
+          estimate: p
+        };
+      }
+      
+      assessStatisticalSignificance(observedCount, totalReports, expectedRate) {
+        // Chi-square goodness of fit test
+        const expected = expectedRate * totalReports;
+        const chiSquare = Math.pow(observedCount - expected, 2) / expected;
+        
+        // Degrees of freedom = 1 for this test
+        const criticalValue = 3.841; // p < 0.05 for df=1
+        
+        return {
+          chiSquare,
+          pValue: this.chiSquareToPValue(chiSquare, 1),
+          significant: chiSquare > criticalValue
+        };
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Proportional Reporting Ratio (PRR)" icon="percentage">
+    **PRR Calculation for Signal Detection**:
+    ```javascript
+    function calculatePRR(drugPair, reaction, database) {
+      // PRR = (a/b) / (c/d)
+      // where:
+      // a = reports with drug pair AND reaction
+      // b = reports with drug pair AND NOT reaction
+      // c = reports with NOT drug pair AND reaction  
+      // d = reports with NOT drug pair AND NOT reaction
+      
+      const a = database.getReports({
+        drugs: drugPair,
+        reaction: reaction
+      }).length;
+      
+      const b = database.getReports({
+        drugs: drugPair,
+        reaction: { not: reaction }
+      }).length;
+      
+      const c = database.getReports({
+        drugs: { not: drugPair },
+        reaction: reaction
+      }).length;
+      
+      const d = database.getReports({
+        drugs: { not: drugPair },
+        reaction: { not: reaction }
+      }).length;
+      
+      if (b === 0 || d === 0) return null; // Cannot calculate
+      
+      const prr = (a / b) / (c / d);
+      const lowerCI = Math.exp(
+        Math.log(prr) - 1.96 * Math.sqrt(1/a + 1/b + 1/c + 1/d)
+      );
+      const upperCI = Math.exp(
+        Math.log(prr) + 1.96 * Math.sqrt(1/a + 1/b + 1/c + 1/d)
+      );
+      
+      return {
+        prr,
+        confidenceInterval: { lower: lowerCI, upper: upperCI },
+        significant: lowerCI > 1 && a >= 3, // Standard thresholds
+        counts: { a, b, c, d }
+      };
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Bayesian Confidence Propagation" icon="brain">
+    **Multi-Source Confidence Integration**:
+    ```javascript
+    class BayesianConfidenceCalculator {
+      constructor() {
+        this.priorBelief = 0.1; // 10% prior probability of interaction
+        this.sourceWeights = {
+          rxnorm: 0.4,
+          openfda: 0.3,
+          clinical: 0.2,
+          generic: 0.1
+        };
+      }
+      
+      calculatePosteriorConfidence(evidences) {
+        let likelihood = this.priorBelief;
+        let totalWeight = 0;
+        
+        evidences.forEach(evidence => {
+          const weight = this.sourceWeights[evidence.source] || 0.1;
+          const reliability = this.assessSourceReliability(evidence);
+          
+          // Bayesian update
+          const prior = likelihood;
+          const evidenceLikelihood = evidence.confidence * reliability;
+          
+          // P(H|E) = P(E|H) * P(H) / P(E)
+          const posterior = (evidenceLikelihood * prior) / 
+            (evidenceLikelihood * prior + (1 - evidenceLikelihood) * (1 - prior));
+          
+          likelihood = this.weightedAverage(likelihood, posterior, weight);
+          totalWeight += weight;
+        });
+        
+        return {
+          confidence: likelihood,
+          certainty: this.calculateCertainty(evidences),
+          sources: evidences.length,
+          totalWeight
+        };
+      }
+      
+      assessSourceReliability(evidence) {
+        const factors = {
+          dataVolume: this.scoreDataVolume(evidence.reportCount),
+          consistency: this.scoreConsistency(evidence.consistency),
+          recency: this.scoreRecency(evidence.lastUpdated),
+          authority: this.scoreAuthority(evidence.source)
+        };
+        
+        return Object.values(factors).reduce((sum, score) => sum + score, 0) / 4;
+      }
+      
+      calculateCertainty(evidences) {
+        // Measure of how much the evidences agree
+        const confidenceValues = evidences.map(e => e.confidence);
+        const mean = confidenceValues.reduce((sum, val) => sum + val, 0) / confidenceValues.length;
+        const variance = confidenceValues.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / confidenceValues.length;
+        
+        return 1 - Math.sqrt(variance); // Lower variance = higher certainty
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Classification and Scoring Algorithms
+
+### 1. Severity Classification Algorithm
+
+<AccordionGroup>
+  <Accordion title="Multi-Factor Severity Scoring" icon="gauge">
+    **Weighted Severity Calculation**:
+    ```javascript
+    class SeverityClassifier {
+      constructor() {
+        this.severityFactors = {
+          outcomeKeywords: {
+            weight: 0.35,
+            scores: {
+              'death': 10,
+              'life threatening': 9,
+              'hospitalization': 8,
+              'disability': 7,
+              'congenital anomaly': 7,
+              'required intervention': 6,
+              'serious': 6,
+              'severe': 5,
+              'moderate': 3,
+              'mild': 1
+            }
+          },
+          
+          mechanismSeverity: {
+            weight: 0.25,
+            scores: {
+              'additive': 7,
+              'synergistic': 9,
+              'antagonistic': 4,
+              'competitive': 3,
+              'unknown': 2
+            }
+          },
+          
+          elevationFactor: {
+            weight: 0.20,
+            thresholds: [
+              { min: 5.0, score: 10 },
+              { min: 3.0, score: 8 },
+              { min: 2.0, score: 6 },
+              { min: 1.5, score: 4 },
+              { min: 1.0, score: 2 }
+            ]
+          },
+          
+          reportVolume: {
+            weight: 0.20,
+            thresholds: [
+              { min: 100, score: 10 },
+              { min: 50, score: 8 },
+              { min: 20, score: 6 },
+              { min: 10, score: 4 },
+              { min: 5, score: 2 }
+            ]
+          }
+        };
+      }
+      
+      classifySeverity(interaction) {
+        const scores = {};
+        let totalWeightedScore = 0;
+        let totalWeight = 0;
+        
+        // Score outcome keywords
+        const outcomeScore = this.scoreOutcomeKeywords(interaction.description);
+        scores.outcome = outcomeScore;
+        totalWeightedScore += outcomeScore * this.severityFactors.outcomeKeywords.weight;
+        totalWeight += this.severityFactors.outcomeKeywords.weight;
+        
+        // Score mechanism
+        const mechanismScore = this.scoreMechanism(interaction.mechanism);
+        scores.mechanism = mechanismScore;
+        totalWeightedScore += mechanismScore * this.severityFactors.mechanismSeverity.weight;
+        totalWeight += this.severityFactors.mechanismSeverity.weight;
+        
+        // Score elevation factor
+        const elevationScore = this.scoreByThreshold(
+          interaction.elevationFactor,
+          this.severityFactors.elevationFactor.thresholds
+        );
+        scores.elevation = elevationScore;
+        totalWeightedScore += elevationScore * this.severityFactors.elevationFactor.weight;
+        totalWeight += this.severityFactors.elevationFactor.weight;
+        
+        // Score report volume
+        const volumeScore = this.scoreByThreshold(
+          interaction.reportCount,
+          this.severityFactors.reportVolume.thresholds
+        );
+        scores.volume = volumeScore;
+        totalWeightedScore += volumeScore * this.severityFactors.reportVolume.weight;
+        totalWeight += this.severityFactors.reportVolume.weight;
+        
+        const finalScore = totalWeightedScore / totalWeight;
+        
+        return {
+          severity: this.scoreToSeverityLevel(finalScore),
+          score: finalScore,
+          breakdown: scores,
+          confidence: this.calculateClassificationConfidence(scores)
+        };
+      }
+      
+      scoreToSeverityLevel(score) {
+        if (score >= 7.5) return 'major';
+        if (score >= 5.0) return 'moderate';
+        if (score >= 2.5) return 'minor';
+        return 'none';
+      }
+      
+      scoreOutcomeKeywords(description) {
+        const text = description.toLowerCase();
+        let maxScore = 0;
+        
+        Object.entries(this.severityFactors.outcomeKeywords.scores).forEach(([keyword, score]) => {
+          if (text.includes(keyword.toLowerCase())) {
+            maxScore = Math.max(maxScore, score);
+          }
+        });
+        
+        return maxScore;
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Machine Learning Classification" icon="robot">
+    **Neural Network-Based Severity Prediction**:
+    ```javascript
+    class MLSeverityClassifier {
+      constructor() {
+        this.model = null;
+        this.featureExtractor = new FeatureExtractor();
+        this.isLoaded = false;
+      }
+      
+      async loadModel() {
+        // Load pre-trained TensorFlow.js model
+        this.model = await tf.loadLayersModel('/models/severity-classifier.json');
+        this.isLoaded = true;
+      }
+      
+      extractFeatures(interaction) {
+        return {
+          // Text features (TF-IDF)
+          descriptionFeatures: this.featureExtractor.extractTextFeatures(
+            interaction.description, 'tfidf'
+          ),
+          
+          // Numerical features
+          elevationFactor: interaction.elevationFactor || 0,
+          reportCount: Math.log(interaction.reportCount + 1), // Log transform
+          confidenceScore: interaction.confidence || 0,
+          
+          // Categorical features (one-hot encoded)
+          mechanism: this.featureExtractor.oneHotEncode(
+            interaction.mechanism, ['additive', 'synergistic', 'antagonistic', 'unknown']
+          ),
+          
+          // Source features
+          sourceRxNorm: interaction.sources.includes('rxnorm') ? 1 : 0,
+          sourceOpenFDA: interaction.sources.includes('openfda') ? 1 : 0,
+          sourceGeneric: interaction.sources.includes('generic') ? 1 : 0,
+          
+          // Drug class features
+          drugClass1: this.featureExtractor.extractDrugClass(interaction.drug1),
+          drugClass2: this.featureExtractor.extractDrugClass(interaction.drug2)
+        };
+      }
+      
+      async predict(interaction) {
+        if (!this.isLoaded) await this.loadModel();
+        
+        const features = this.extractFeatures(interaction);
+        const featureVector = this.featureExtractor.vectorize(features);
+        
+        const prediction = this.model.predict(featureVector);
+        const probabilities = await prediction.data();
+        
+        return {
+          major: probabilities[0],
+          moderate: probabilities[1],
+          minor: probabilities[2],
+          none: probabilities[3],
+          prediction: this.indexToSeverity(probabilities.indexOf(Math.max(...probabilities))),
+          confidence: Math.max(...probabilities)
+        };
+      }
+      
+      indexToSeverity(index) {
+        const severityLevels = ['major', 'moderate', 'minor', 'none'];
+        return severityLevels[index] || 'unknown';
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### 2. Confidence Scoring Algorithm
+
+<AccordionGroup>
+  <Accordion title="Multi-Dimensional Confidence Model" icon="star">
+    **Composite Confidence Score Calculation**:
+    ```javascript
+    class ConfidenceScorer {
+      constructor() {
+        this.dimensions = {
+          dataVolume: {
+            weight: 0.25,
+            scorer: this.scoreDataVolume.bind(this)
+          },
+          sourceQuality: {
+            weight: 0.30,
+            scorer: this.scoreSourceQuality.bind(this)
+          },
+          consistency: {
+            weight: 0.20,
+            scorer: this.scoreConsistency.bind(this)
+          },
+          recency: {
+            weight: 0.15,
+            scorer: this.scoreRecency.bind(this)
+          },
+          specificity: {
+            weight: 0.10,
+            scorer: this.scoreSpecificity.bind(this)
+          }
+        };
+      }
+      
+      calculateConfidence(interaction) {
+        const scores = {};
+        let weightedSum = 0;
+        let totalWeight = 0;
+        
+        Object.entries(this.dimensions).forEach(([dimension, config]) => {
+          const score = config.scorer(interaction);
+          scores[dimension] = score;
+          weightedSum += score * config.weight;
+          totalWeight += config.weight;
+        });
+        
+        const finalScore = weightedSum / totalWeight;
+        
+        return {
+          overall: finalScore,
+          level: this.scoreToConfidenceLevel(finalScore),
+          breakdown: scores,
+          factors: this.identifyConfidenceFactors(scores)
+        };
+      }
+      
+      scoreDataVolume(interaction) {
+        const totalReports = interaction.reportCount || 0;
+        const sources = interaction.sources?.length || 1;
+        
+        // Logarithmic scaling for report count
+        const reportScore = Math.min(1.0, Math.log(totalReports + 1) / Math.log(101));
+        
+        // Linear scaling for source count
+        const sourceScore = Math.min(1.0, sources / 4);
+        
+        return (reportScore * 0.7 + sourceScore * 0.3);
+      }
+      
+      scoreSourceQuality(interaction) {
+        const sourceQualities = {
+          'rxnorm': 0.9,
+          'openfda': 0.8,
+          'clinical': 0.85,
+          'generic': 0.6,
+          'literature': 0.75
+        };
+        
+        if (!interaction.sources || interaction.sources.length === 0) {
+          return 0.1; // Default low score
+        }
+        
+        const qualityScores = interaction.sources.map(source => 
+          sourceQualities[source.toLowerCase()] || 0.3
+        );
+        
+        // Weighted average with diminishing returns for additional sources
+        const weights = qualityScores.map((_, index) => 1 / (index + 1));
+        const weightedSum = qualityScores.reduce((sum, score, index) => 
+          sum + score * weights[index], 0
+        );
+        const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+        
+        return Math.min(1.0, weightedSum / totalWeight);
+      }
+      
+      scoreConsistency(interaction) {
+        if (!interaction.sourceResults || interaction.sourceResults.length <= 1) {
+          return 0.5; // Neutral score for single source
+        }
+        
+        const severities = interaction.sourceResults.map(result => result.severity);
+        const mechanisms = interaction.sourceResults.map(result => result.mechanism);
+        
+        const severityConsistency = this.calculateConsistency(severities);
+        const mechanismConsistency = this.calculateConsistency(mechanisms);
+        
+        return (severityConsistency + mechanismConsistency) / 2;
+      }
+      
+      calculateConsistency(values) {
+        if (values.length <= 1) return 1.0;
+        
+        const uniqueValues = new Set(values);
+        const consistencyRatio = 1 - (uniqueValues.size - 1) / (values.length - 1);
+        
+        return Math.max(0, consistencyRatio);
+      }
+      
+      scoreToConfidenceLevel(score) {
+        if (score >= 0.8) return 'high';
+        if (score >= 0.6) return 'medium';
+        return 'low';
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Performance Optimization Algorithms
+
+### 1. Caching Algorithms
+
+<AccordionGroup>
+  <Accordion title="LRU Cache with TTL" icon="database">
+    **Least Recently Used Cache with Time-To-Live**:
+    ```javascript
+    class LRUCacheWithTTL {
+      constructor(maxSize = 1000, defaultTTL = 300000) { // 5 minutes default
+        this.maxSize = maxSize;
+        this.defaultTTL = defaultTTL;
+        this.cache = new Map();
+        this.accessOrder = new Map(); // Track access order
+      }
+      
+      get(key) {
+        const item = this.cache.get(key);
+        
+        if (!item) return null;
+        
+        // Check if expired
+        if (Date.now() > item.expiresAt) {
+          this.delete(key);
+          return null;
+        }
+        
+        // Update access order
+        this.accessOrder.delete(key);
+        this.accessOrder.set(key, Date.now());
+        
+        return item.value;
+      }
+      
+      set(key, value, ttl = null) {
+        const expiresAt = Date.now() + (ttl || this.defaultTTL);
+        
+        // Remove if already exists
+        if (this.cache.has(key)) {
+          this.cache.delete(key);
+          this.accessOrder.delete(key);
+        }
+        
+        // Check size limit
+        if (this.cache.size >= this.maxSize) {
+          this.evictLRU();
+        }
+        
+        // Add new item
+        this.cache.set(key, { value, expiresAt });
+        this.accessOrder.set(key, Date.now());
+      }
+      
+      evictLRU() {
+        // Find least recently used item
+        let oldestKey = null;
+        let oldestTime = Infinity;
+        
+        for (const [key, accessTime] of this.accessOrder) {
+          if (accessTime < oldestTime) {
+            oldestTime = accessTime;
+            oldestKey = key;
+          }
+        }
+        
+        if (oldestKey) {
+          this.delete(oldestKey);
+        }
+      }
+      
+      delete(key) {
+        this.cache.delete(key);
+        this.accessOrder.delete(key);
+      }
+      
+      cleanup() {
+        // Remove expired items
+        const now = Date.now();
+        const expiredKeys = [];
+        
+        for (const [key, item] of this.cache) {
+          if (now > item.expiresAt) {
+            expiredKeys.push(key);
+          }
+        }
+        
+        expiredKeys.forEach(key => this.delete(key));
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Bloom Filter for Negative Caching" icon="filter">
+    **Probabilistic Data Structure for "Not Found" Results**:
+    ```javascript
+    class BloomFilter {
+      constructor(expectedElements = 10000, falsePositiveRate = 0.01) {
+        this.size = this.calculateOptimalSize(expectedElements, falsePositiveRate);
+        this.hashFunctions = this.calculateOptimalHashFunctions(expectedElements, this.size);
+        this.bitArray = new Array(this.size).fill(false);
+        this.addedElements = 0;
+      }
+      
+      calculateOptimalSize(n, p) {
+        return Math.ceil(-(n * Math.log(p)) / (Math.log(2) ** 2));
+      }
+      
+      calculateOptimalHashFunctions(n, m) {
+        return Math.round((m / n) * Math.log(2));
+      }
+      
+      hash(str, seed = 0) {
+        let hash = seed;
+        for (let i = 0; i < str.length; i++) {
+          hash = ((hash << 5) - hash + str.charCodeAt(i)) & 0xffffffff;
+        }
+        return Math.abs(hash) % this.size;
+      }
+      
+      add(item) {
+        const itemStr = JSON.stringify(item);
+        
+        for (let i = 0; i < this.hashFunctions; i++) {
+          const index = this.hash(itemStr, i);
+          this.bitArray[index] = true;
+        }
+        
+        this.addedElements++;
+      }
+      
+      mightContain(item) {
+        const itemStr = JSON.stringify(item);
+        
+        for (let i = 0; i < this.hashFunctions; i++) {
+          const index = this.hash(itemStr, i);
+          if (!this.bitArray[index]) {
+            return false; // Definitely not in set
+          }
+        }
+        
+        return true; // Might be in set
+      }
+      
+      getCurrentFalsePositiveRate() {
+        const bitsSet = this.bitArray.filter(bit => bit).length;
+        return Math.pow(bitsSet / this.size, this.hashFunctions);
+      }
+    }
+    
+    // Usage for negative caching
+    class InteractionCacheWithBloom {
+      constructor() {
+        this.positiveCache = new LRUCacheWithTTL(5000);
+        this.negativeBloom = new BloomFilter(50000, 0.01);
+        this.negativeCacheTime = 300000; // 5 minutes
+      }
+      
+      async checkInteraction(drug1, drug2) {
+        const cacheKey = this.generateCacheKey(drug1, drug2);
+        
+        // Check positive cache first
+        const cached = this.positiveCache.get(cacheKey);
+        if (cached) return cached;
+        
+        // Check negative bloom filter
+        if (this.negativeBloom.mightContain(cacheKey)) {
+          return null; // Likely no interaction
+        }
+        
+        // Perform actual interaction check
+        const result = await this.performInteractionCheck(drug1, drug2);
+        
+        if (result) {
+          this.positiveCache.set(cacheKey, result);
+        } else {
+          this.negativeBloom.add(cacheKey);
+        }
+        
+        return result;
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card
+    title="Data Sources"
+    icon="database"
+    href="/technical/data-sources"
+  >
+    Detailed information about data sources and integration methods
+  </Card>
+  <Card
+    title="Caching Strategy"
+    icon="memory"
+    href="/technical/caching-strategy"
+  >
+    Advanced caching algorithms and optimization techniques
+  </Card>
+  <Card
+    title="Architecture Overview"
+    icon="diagram-project"
+    href="/architecture/overview"
+  >
+    High-level system architecture and design patterns
+  </Card>
+  <Card
+    title="API Reference"
+    icon="code"
+    href="/api-reference/introduction"
+  >
+    Complete API documentation and integration guides
+  </Card>
+</CardGroup>

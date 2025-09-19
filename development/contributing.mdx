@@ -1,0 +1,977 @@
+---
+title: "Contributing to MedCheck"
+description: "Complete guide for developers who want to contribute to MedCheck's development, including setup, code standards, and contribution workflow"
+---
+
+## Welcome Contributors! 🤝
+
+We're excited that you're interested in contributing to MedCheck! This project aims to improve medication safety through better drug interaction detection, and every contribution helps make healthcare safer for everyone.
+
+<Info>
+  **First Time Contributing?** Don't worry! This guide will walk you through everything you need to know to make your first contribution.
+</Info>
+
+## Ways to Contribute
+
+<CardGroup cols={2}>
+  <Card title="🐛 Bug Reports" icon="bug">
+    Found something that doesn't work correctly? Report it!
+  </Card>
+  <Card title="💡 Feature Requests" icon="lightbulb">
+    Have an idea for a new feature? We'd love to hear it!
+  </Card>
+  <Card title="📝 Code Contributions" icon="code">
+    Ready to get your hands dirty? Contribute code improvements!
+  </Card>
+  <Card title="📚 Documentation" icon="book">
+    Help improve our documentation and guides
+  </Card>
+  <Card title="🧪 Testing" icon="flask">
+    Help test new features and find edge cases
+  </Card>
+  <Card title="🎨 Design" icon="palette">
+    Improve UI/UX and visual design
+  </Card>
+</CardGroup>
+
+## Getting Started
+
+### Prerequisites
+
+Before contributing, ensure you have:
+
+<AccordionGroup>
+  <Accordion title="Development Environment" icon="gear">
+    **Required Software**:
+    - **Node.js 18.0.0+** - JavaScript runtime
+    - **npm 8.0.0+** - Package manager
+    - **Git** - Version control
+    - **Code Editor** - VS Code recommended with extensions:
+      - ES7+ React/Redux/React-Native snippets
+      - Prettier - Code formatter
+      - ESLint
+      - Tailwind CSS IntelliSense
+    
+    **Optional but Recommended**:
+    - **GitHub CLI** - For easier repository management
+    - **Postman** - For API testing
+    - **React Developer Tools** - Browser extension
+  </Accordion>
+
+  <Accordion title="Knowledge Prerequisites" icon="brain">
+    **Essential Skills**:
+    - **JavaScript/ES6+** - Modern JavaScript features
+    - **React 19+** - Frontend framework
+    - **HTML/CSS** - Web fundamentals
+    - **Git** - Version control basics
+    
+    **Helpful to Know**:
+    - **Tailwind CSS** - Utility-first CSS framework
+    - **Vite** - Build tool and development server
+    - **API Integration** - RESTful services
+    - **Medical/Pharmaceutical concepts** - For domain understanding
+    
+    **Learning Resources**:
+    - [React Documentation](https://react.dev/)
+    - [Tailwind CSS Guide](https://tailwindcss.com/docs)
+    - [Modern JavaScript Tutorial](https://javascript.info/)
+  </Accordion>
+</AccordionGroup>
+
+### Project Setup
+
+<Steps>
+  <Step title="Fork the Repository">
+    Visit the [MedCheck GitHub repository](https://github.com/AmolMendonca/medication-interactions-ind) and click the "Fork" button to create your own copy.
+  </Step>
+
+  <Step title="Clone Your Fork">
+    ```bash
+    git clone https://github.com/YOUR_USERNAME/medication-interactions-ind.git
+    cd medication-interactions-ind
+    ```
+  </Step>
+
+  <Step title="Install Dependencies">
+    ```bash
+    npm install
+    ```
+  </Step>
+
+  <Step title="Start Development Server">
+    ```bash
+    npm run dev
+    ```
+    The application will be available at `http://localhost:5173`
+  </Step>
+
+  <Step title="Verify Setup">
+    - Search for "Warfarin" and add it to your list
+    - Search for "Aspirin" and add it
+    - Verify that a major interaction warning appears
+    - Check browser console for any errors
+  </Step>
+</Steps>
+
+## Development Workflow
+
+### Branch Strategy
+
+<Tabs>
+  <Tab title="Feature Development" icon="git-branch">
+    **For New Features**:
+    ```bash
+    git checkout -b feature/your-feature-name
+    ```
+    
+    **Naming Convention**:
+    - `feature/search-improvements`
+    - `feature/confidence-scoring`
+    - `feature/indian-medication-support`
+    
+    **Best Practices**:
+    - Keep features small and focused
+    - One feature per branch
+    - Descriptive but concise names
+  </Tab>
+
+  <Tab title="Bug Fixes" icon="bug">
+    **For Bug Fixes**:
+    ```bash
+    git checkout -b fix/issue-description
+    ```
+    
+    **Examples**:
+    - `fix/search-not-working`
+    - `fix/interaction-confidence-calculation`
+    - `fix/mobile-layout-issues`
+    
+    **Include Issue Numbers**:
+    - `fix/search-not-working-#123`
+    - Links directly to GitHub issue
+  </Tab>
+
+  <Tab title="Documentation" icon="book">
+    **For Documentation**:
+    ```bash
+    git checkout -b docs/documentation-update
+    ```
+    
+    **Examples**:
+    - `docs/api-reference-update`
+    - `docs/contributing-guide`
+    - `docs/readme-improvements`
+  </Tab>
+</Tabs>
+
+### Making Changes
+
+<AccordionGroup>
+  <Accordion title="Code Structure Overview" icon="folder-tree">
+    **Key Directories**:
+    ```
+    src/
+    ├── components/          # React components
+    │   ├── Search/         # Search-related components
+    │   ├── Medication/     # Medication list components
+    │   ├── Interaction/    # Interaction display components
+    │   └── UI/            # Reusable UI components
+    ├── hooks/              # Custom React hooks
+    ├── services/           # API integration services
+    ├── utils/              # Utility functions
+    ├── data/              # Static data and constants
+    └── styles/            # CSS and styling files
+    ```
+    
+    **Component Organization**:
+    - One component per file
+    - Co-locate related components
+    - Use index.js for clean imports
+    - Include PropTypes or TypeScript definitions
+  </Accordion>
+
+  <Accordion title="Adding New Features" icon="plus">
+    **Feature Development Process**:
+    
+    1. **Plan the Feature**:
+       - Create or find related GitHub issue
+       - Discuss approach in issue comments
+       - Break down into smaller tasks
+    
+    2. **Create Components**:
+       ```javascript
+       // Example: New confidence indicator component
+       // src/components/Interaction/ConfidenceIndicator.jsx
+       import { useState } from 'react';
+       import PropTypes from 'prop-types';
+       
+       function ConfidenceIndicator({ level, details }) {
+         const [showDetails, setShowDetails] = useState(false);
+         
+         return (
+           <div className="confidence-indicator">
+             {/* Component implementation */}
+           </div>
+         );
+       }
+       
+       ConfidenceIndicator.propTypes = {
+         level: PropTypes.oneOf(['high', 'medium', 'low']).isRequired,
+         details: PropTypes.object
+       };
+       
+       export default ConfidenceIndicator;
+       ```
+    
+    3. **Add Tests**:
+       ```javascript
+       // src/components/Interaction/__tests__/ConfidenceIndicator.test.jsx
+       import { render, screen } from '@testing-library/react';
+       import ConfidenceIndicator from '../ConfidenceIndicator';
+       
+       describe('ConfidenceIndicator', () => {
+         test('displays high confidence correctly', () => {
+           render(<ConfidenceIndicator level="high" />);
+           expect(screen.getByText(/high confidence/i)).toBeInTheDocument();
+         });
+       });
+       ```
+    
+    4. **Update Documentation**:
+       - Add component to Storybook (if applicable)
+       - Update relevant documentation
+       - Include usage examples
+  </Accordion>
+
+  <Accordion title="Modifying Existing Code" icon="edit">
+    **Best Practices for Changes**:
+    
+    1. **Understand the Current Code**:
+       - Read related components and functions
+       - Understand data flow and state management
+       - Check existing tests
+    
+    2. **Make Minimal Changes**:
+       - Focus on the specific issue or feature
+       - Avoid unnecessary refactoring
+       - Maintain existing patterns
+    
+    3. **Test Your Changes**:
+       - Manual testing with various inputs
+       - Run existing automated tests
+       - Add new tests for new functionality
+    
+    4. **Consider Performance**:
+       - Avoid unnecessary re-renders
+       - Use React.memo for expensive components
+       - Optimize API calls and caching
+  </Accordion>
+</AccordionGroup>
+
+## Code Standards and Guidelines
+
+### Code Style
+
+<Tabs>
+  <Tab title="JavaScript/React" icon="code">
+    **General Guidelines**:
+    ```javascript
+    // ✅ Good: Functional components with hooks
+    function MedicationCard({ medication, onRemove }) {
+      const [expanded, setExpanded] = useState(false);
+      
+      const handleToggle = useCallback(() => {
+        setExpanded(prev => !prev);
+      }, []);
+      
+      return (
+        <div className="medication-card">
+          {/* Component content */}
+        </div>
+      );
+    }
+    
+    // ❌ Avoid: Class components (unless necessary)
+    class MedicationCard extends Component {
+      // Avoid for new components
+    }
+    ```
+    
+    **Naming Conventions**:
+    - **Components**: PascalCase (`MedicationCard`)
+    - **Functions**: camelCase (`handleToggle`)
+    - **Constants**: UPPER_SNAKE_CASE (`API_BASE_URL`)
+    - **Files**: PascalCase for components, camelCase for utilities
+    
+    **Import Organization**:
+    ```javascript
+    // 1. React and external libraries
+    import React, { useState, useCallback } from 'react';
+    import axios from 'axios';
+    import { ChevronDownIcon } from 'lucide-react';
+    
+    // 2. Internal components and hooks
+    import Button from '../UI/Button';
+    import { useMedications } from '../../hooks/useMedications';
+    
+    // 3. Utilities and constants
+    import { formatMedicationName } from '../../utils/formatting';
+    import { API_ENDPOINTS } from '../../constants/api';
+    ```
+  </Tab>
+
+  <Tab title="CSS/Tailwind" icon="palette">
+    **Tailwind CSS Guidelines**:
+    ```jsx
+    // ✅ Good: Semantic utility classes
+    <div className="flex flex-col space-y-4 p-6 bg-white rounded-lg shadow-md">
+      <h2 className="text-xl font-semibold text-gray-900">
+        Interaction Warning
+      </h2>
+      <p className="text-sm text-gray-600 leading-relaxed">
+        This combination may cause adverse effects.
+      </p>
+    </div>
+    
+    // ❌ Avoid: Overly complex class strings
+    <div className="flex flex-col space-y-4 p-6 bg-white rounded-lg shadow-md border border-gray-200 hover:shadow-lg transition-shadow duration-200 ease-in-out focus-within:ring-2 focus-within:ring-blue-500">
+    ```
+    
+    **Custom CSS (when needed)**:
+    ```css
+    /* Use CSS modules or styled-components for complex styling */
+    .interaction-card {
+      @apply flex flex-col space-y-4 p-6 bg-white rounded-lg shadow-md;
+      
+      /* Custom properties */
+      transition: all 0.2s ease-in-out;
+    }
+    
+    .interaction-card:hover {
+      @apply shadow-lg;
+    }
+    ```
+    
+    **Responsive Design**:
+    ```jsx
+    <div className="
+      grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 
+      gap-4 md:gap-6 
+      p-4 md:p-6
+    ">
+      {/* Mobile-first, responsive design */}
+    </div>
+    ```
+  </Tab>
+
+  <Tab title="API Integration" icon="cloud">
+    **Service Layer Pattern**:
+    ```javascript
+    // src/services/rxNormService.js
+    class RxNormService {
+      constructor() {
+        this.baseURL = 'https://rxnav.nlm.nih.gov/REST';
+        this.cache = new Map();
+      }
+      
+      async searchDrugs(searchTerm) {
+        const cacheKey = `search:${searchTerm}`;
+        
+        if (this.cache.has(cacheKey)) {
+          return this.cache.get(cacheKey);
+        }
+        
+        try {
+          const response = await axios.get(`${this.baseURL}/drugs.json`, {
+            params: { name: searchTerm },
+            timeout: 10000
+          });
+          
+          const results = this.processSearchResults(response.data);
+          this.cache.set(cacheKey, results);
+          
+          return results;
+        } catch (error) {
+          console.error('RxNorm search failed:', error);
+          throw new APIError('Search temporarily unavailable', error);
+        }
+      }
+      
+      processSearchResults(data) {
+        // Transform API response to internal format
+        return data.drugGroup?.conceptGroup?.flatMap(group => 
+          group.conceptProperties?.map(concept => ({
+            id: concept.rxcui,
+            name: concept.name,
+            source: 'RxNorm',
+            type: group.tty
+          })) || []
+        ) || [];
+      }
+    }
+    ```
+    
+    **Error Handling**:
+    ```javascript
+    // Custom error classes
+    class APIError extends Error {
+      constructor(message, originalError) {
+        super(message);
+        this.name = 'APIError';
+        this.originalError = originalError;
+      }
+    }
+    
+    // Error boundaries for components
+    function ErrorBoundary({ children }) {
+      const [hasError, setHasError] = useState(false);
+      
+      useEffect(() => {
+        const handleError = (error) => {
+          console.error('Unhandled error:', error);
+          setHasError(true);
+        };
+        
+        window.addEventListener('error', handleError);
+        return () => window.removeEventListener('error', handleError);
+      }, []);
+      
+      if (hasError) {
+        return <ErrorFallback onReset={() => setHasError(false)} />;
+      }
+      
+      return children;
+    }
+    ```
+  </Tab>
+</Tabs>
+
+### Testing Standards
+
+<AccordionGroup>
+  <Accordion title="Unit Testing" icon="flask">
+    **Testing Components**:
+    ```javascript
+    // src/components/Search/__tests__/SearchInput.test.jsx
+    import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+    import userEvent from '@testing-library/user-event';
+    import SearchInput from '../SearchInput';
+    
+    describe('SearchInput', () => {
+      const mockOnSearch = jest.fn();
+      
+      beforeEach(() => {
+        mockOnSearch.mockClear();
+      });
+      
+      test('calls onSearch with debounced input', async () => {
+        const user = userEvent.setup();
+        
+        render(<SearchInput onSearch={mockOnSearch} />);
+        
+        const input = screen.getByPlaceholderText(/search medications/i);
+        
+        await user.type(input, 'aspirin');
+        
+        // Should not call immediately (debounced)
+        expect(mockOnSearch).not.toHaveBeenCalled();
+        
+        // Should call after debounce delay
+        await waitFor(() => {
+          expect(mockOnSearch).toHaveBeenCalledWith('aspirin');
+        }, { timeout: 500 });
+      });
+      
+      test('shows loading state during search', async () => {
+        render(<SearchInput onSearch={mockOnSearch} isLoading={true} />);
+        
+        expect(screen.getByTestId('search-loading')).toBeInTheDocument();
+      });
+    });
+    ```
+    
+    **Testing Custom Hooks**:
+    ```javascript
+    // src/hooks/__tests__/useMedications.test.js
+    import { renderHook, act } from '@testing-library/react';
+    import { useMedications } from '../useMedications';
+    
+    describe('useMedications', () => {
+      test('adds medication to list', () => {
+        const { result } = renderHook(() => useMedications());
+        
+        act(() => {
+          result.current.addMedication({
+            id: '1',
+            name: 'Aspirin',
+            source: 'RxNorm'
+          });
+        });
+        
+        expect(result.current.medications).toHaveLength(1);
+        expect(result.current.medications[0].name).toBe('Aspirin');
+      });
+    });
+    ```
+  </Accordion>
+
+  <Accordion title="Integration Testing" icon="link">
+    **Testing API Integration**:
+    ```javascript
+    // src/services/__tests__/rxNormService.test.js
+    import { RxNormService } from '../rxNormService';
+    import { setupServer } from 'msw/node';
+    import { rest } from 'msw';
+    
+    const server = setupServer(
+      rest.get('https://rxnav.nlm.nih.gov/REST/drugs.json', (req, res, ctx) => {
+        return res(
+          ctx.json({
+            drugGroup: {
+              conceptGroup: [{
+                conceptProperties: [{
+                  rxcui: '1191',
+                  name: 'aspirin'
+                }]
+              }]
+            }
+          })
+        );
+      })
+    );
+    
+    beforeAll(() => server.listen());
+    afterEach(() => server.resetHandlers());
+    afterAll(() => server.close());
+    
+    describe('RxNormService', () => {
+      test('searches for medications', async () => {
+        const service = new RxNormService();
+        const results = await service.searchDrugs('aspirin');
+        
+        expect(results).toHaveLength(1);
+        expect(results[0].name).toBe('aspirin');
+        expect(results[0].source).toBe('RxNorm');
+      });
+    });
+    ```
+  </Accordion>
+
+  <Accordion title="End-to-End Testing" icon="monitor">
+    **E2E Test Examples** (using Playwright or Cypress):
+    ```javascript
+    // tests/e2e/drug-interaction.spec.js
+    import { test, expect } from '@playwright/test';
+    
+    test('detects drug interaction', async ({ page }) => {
+      await page.goto('http://localhost:5173');
+      
+      // Add first medication
+      await page.fill('[data-testid="search-input"]', 'warfarin');
+      await page.click('[data-testid="medication-suggestion"]:first-child');
+      
+      // Add second medication
+      await page.fill('[data-testid="search-input"]', 'aspirin');
+      await page.click('[data-testid="medication-suggestion"]:first-child');
+      
+      // Check for interaction warning
+      await expect(page.locator('[data-testid="interaction-warning"]')).toBeVisible();
+      await expect(page.locator('[data-testid="severity-major"]')).toBeVisible();
+    });
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Pull Request Process
+
+### Before Submitting
+
+<Steps>
+  <Step title="Self-Review Checklist">
+    **Code Quality**:
+    - [ ] Code follows established patterns and conventions
+    - [ ] No console.log statements left in production code
+    - [ ] Error handling is implemented appropriately
+    - [ ] Performance considerations addressed
+    
+    **Testing**:
+    - [ ] All existing tests pass (`npm test`)
+    - [ ] New functionality has appropriate tests
+    - [ ] Manual testing completed
+    - [ ] Edge cases considered and tested
+    
+    **Documentation**:
+    - [ ] Code is well-commented where necessary
+    - [ ] README updated if needed
+    - [ ] API documentation updated if applicable
+  </Step>
+
+  <Step title="Run Quality Checks">
+    ```bash
+    # Lint code
+    npm run lint
+    
+    # Fix auto-fixable issues
+    npm run lint:fix
+    
+    # Run tests
+    npm test
+    
+    # Type checking (if using TypeScript)
+    npm run type-check
+    
+    # Build production version
+    npm run build
+    ```
+  </Step>
+
+  <Step title="Update Documentation">
+    - Update component documentation
+    - Add new API endpoints to documentation
+    - Update user guides if UI changes
+    - Include screenshots for visual changes
+  </Step>
+</Steps>
+
+### Pull Request Template
+
+When creating a pull request, use this template:
+
+```markdown
+## Description
+Brief description of changes and motivation.
+
+## Type of Change
+- [ ] Bug fix (non-breaking change that fixes an issue)
+- [ ] New feature (non-breaking change that adds functionality)
+- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
+- [ ] Documentation update
+
+## Changes Made
+- List specific changes
+- Include technical details
+- Mention any breaking changes
+
+## Testing
+- [ ] Unit tests added/updated
+- [ ] Integration tests pass
+- [ ] Manual testing completed
+- [ ] Tested on different browsers/devices
+
+## Screenshots (if applicable)
+Include before/after screenshots for UI changes.
+
+## Checklist
+- [ ] Code follows style guidelines
+- [ ] Self-review completed
+- [ ] Documentation updated
+- [ ] Tests added/updated
+- [ ] No breaking changes (or marked as breaking)
+
+## Related Issues
+Closes #123
+Related to #456
+```
+
+### Review Process
+
+<AccordionGroup>
+  <Accordion title="Code Review Guidelines" icon="eye">
+    **For Reviewers**:
+    - Focus on code quality, not personal preferences
+    - Check for security vulnerabilities
+    - Verify test coverage
+    - Ensure documentation is updated
+    - Test the changes locally when possible
+    
+    **For Contributors**:
+    - Respond to feedback promptly and respectfully
+    - Ask questions if feedback is unclear
+    - Make requested changes in new commits (don't force push)
+    - Update the PR description if scope changes
+  </Accordion>
+
+  <Accordion title="Merge Requirements" icon="git-merge">
+    **Requirements for Merge**:
+    - [ ] At least one approval from maintainer
+    - [ ] All CI checks passing
+    - [ ] No conflicts with target branch
+    - [ ] Documentation updated
+    - [ ] Tests passing with good coverage
+    
+    **Automatic Checks**:
+    - ESLint validation
+    - Test suite execution
+    - Build verification
+    - Security scanning
+  </Accordion>
+</AccordionGroup>
+
+## Issue Reporting
+
+### Bug Reports
+
+When reporting bugs, include:
+
+<AccordionGroup>
+  <Accordion title="Bug Report Template" icon="bug">
+    ```markdown
+    ## Bug Description
+    Clear, concise description of the bug.
+    
+    ## Steps to Reproduce
+    1. Go to '...'
+    2. Click on '...'
+    3. Scroll down to '...'
+    4. See error
+    
+    ## Expected Behavior
+    What you expected to happen.
+    
+    ## Actual Behavior
+    What actually happened.
+    
+    ## Screenshots
+    If applicable, add screenshots.
+    
+    ## Environment
+    - Browser: [e.g., Chrome 91]
+    - OS: [e.g., Windows 10]
+    - Device: [e.g., iPhone 12]
+    - App Version: [e.g., commit hash]
+    
+    ## Additional Context
+    Any other context about the problem.
+    
+    ## Possible Solution
+    If you have ideas on how to fix it.
+    ```
+  </Accordion>
+
+  <Accordion title="Providing Debug Information" icon="terminal">
+    **Browser Console Logs**:
+    1. Open browser developer tools (F12)
+    2. Go to Console tab
+    3. Reproduce the issue
+    4. Copy any error messages
+    5. Include in bug report
+    
+    **Network Issues**:
+    1. Open Network tab in developer tools
+    2. Reproduce the issue
+    3. Look for failed requests (red entries)
+    4. Include request/response details
+    
+    **Performance Issues**:
+    1. Use Performance tab in developer tools
+    2. Record while reproducing issue
+    3. Include performance timeline
+    4. Note any slow operations
+  </Accordion>
+</AccordionGroup>
+
+### Feature Requests
+
+<AccordionGroup>
+  <Accordion title="Feature Request Template" icon="lightbulb">
+    ```markdown
+    ## Feature Description
+    Clear description of the feature you'd like to see.
+    
+    ## Problem/Use Case
+    What problem would this feature solve?
+    Who would benefit from this feature?
+    
+    ## Proposed Solution
+    Describe your ideal solution.
+    
+    ## Alternative Solutions
+    Any alternative approaches you've considered.
+    
+    ## Implementation Ideas
+    If you have technical implementation ideas.
+    
+    ## Examples
+    Links to similar features in other applications.
+    
+    ## Additional Context
+    Any other context or screenshots.
+    ```
+  </Accordion>
+
+  <Accordion title="Feature Discussion Process" icon="comments">
+    **Process Flow**:
+    1. **Submit Request**: Create detailed issue
+    2. **Community Discussion**: Gather feedback
+    3. **Maintainer Review**: Technical feasibility
+    4. **Design Phase**: UI/UX considerations
+    5. **Implementation**: Development work
+    6. **Testing**: Quality assurance
+    7. **Release**: Feature deployment
+    
+    **Timeline Expectations**:
+    - Simple features: 1-2 weeks
+    - Complex features: 1-3 months
+    - Major features: 3+ months
+  </Accordion>
+</AccordionGroup>
+
+## Community Guidelines
+
+### Code of Conduct
+
+<Warning>
+  **Be Respectful**: We're committed to providing a welcoming and inclusive environment for all contributors, regardless of background, experience level, or perspective.
+</Warning>
+
+**Our Standards**:
+- Use welcoming and inclusive language
+- Be respectful of differing viewpoints and experiences
+- Gracefully accept constructive criticism
+- Focus on what's best for the community
+- Show empathy towards other community members
+
+**Unacceptable Behavior**:
+- Harassment, trolling, or discriminatory comments
+- Personal attacks or insults
+- Publishing private information without permission
+- Any conduct that would be inappropriate in a professional setting
+
+### Getting Help
+
+<CardGroup cols={2}>
+  <Card
+    title="GitHub Discussions"
+    icon="comments"
+    href="https://github.com/AmolMendonca/medication-interactions-ind/discussions"
+  >
+    Ask questions and discuss ideas with the community
+  </Card>
+  <Card
+    title="GitHub Issues"
+    icon="exclamation-circle"
+    href="https://github.com/AmolMendonca/medication-interactions-ind/issues"
+  >
+    Report bugs and request features
+  </Card>
+  <Card
+    title="Documentation"
+    icon="book"
+    href="/guides/getting-started"
+  >
+    Read our comprehensive guides and documentation
+  </Card>
+  <Card
+    title="Project Board"
+    icon="kanban"
+    href="https://github.com/AmolMendonca/medication-interactions-ind/projects"
+  >
+    See what we're working on and project roadmap
+  </Card>
+</CardGroup>
+
+## Recognition
+
+### Contributor Recognition
+
+We value all contributions and recognize contributors in several ways:
+
+- **Contributors List**: Added to project README
+- **Release Notes**: Contributions mentioned in release announcements  
+- **GitHub Profile**: Contributions appear on your GitHub profile
+- **Community Spotlight**: Outstanding contributions featured in discussions
+
+### Types of Contributions Recognized
+
+- Code contributions (features, bug fixes, improvements)
+- Documentation improvements
+- Issue reporting and triage
+- Testing and quality assurance
+- Design and user experience improvements
+- Community support and mentoring
+
+## Advanced Contributing
+
+### Becoming a Maintainer
+
+Interested in becoming a maintainer? Here's what we look for:
+
+<AccordionGroup>
+  <Accordion title="Maintainer Criteria" icon="star">
+    **Technical Skills**:
+    - Consistent, high-quality contributions over 6+ months
+    - Deep understanding of the codebase
+    - Experience with code review and mentoring
+    - Knowledge of medical/pharmaceutical domain (preferred)
+    
+    **Community Involvement**:
+    - Helpful in discussions and issue triage
+    - Mentors new contributors
+    - Represents project values well
+    - Available for regular commitment
+  </Accordion>
+
+  <Accordion title="Maintainer Responsibilities" icon="shield">
+    **Code Maintenance**:
+    - Review and merge pull requests
+    - Maintain code quality standards
+    - Release management
+    - Security vulnerability responses
+    
+    **Community Management**:
+    - Issue triage and labeling
+    - Respond to questions and discussions
+    - Mentor new contributors
+    - Enforce code of conduct
+    
+    **Project Direction**:
+    - Participate in architectural decisions
+    - Feature planning and roadmap
+    - Technology stack decisions
+    - Documentation oversight
+  </Accordion>
+</AccordionGroup>
+
+## Development Resources
+
+### Useful Documentation
+
+<CardGroup cols={2}>
+  <Card
+    title="React Documentation"
+    icon="react"
+    href="https://react.dev/"
+  >
+    Official React documentation and tutorials
+  </Card>
+  <Card
+    title="Tailwind CSS"
+    icon="palette"
+    href="https://tailwindcss.com/docs"
+  >
+    Utility-first CSS framework documentation
+  </Card>
+  <Card
+    title="Vite Guide"
+    icon="bolt"
+    href="https://vitejs.dev/guide/"
+  >
+    Fast build tool and development server
+  </Card>
+  <Card
+    title="Testing Library"
+    icon="flask"
+    href="https://testing-library.com/docs/"
+  >
+    Testing utilities for React applications
+  </Card>
+</CardGroup>
+
+### Medical/Pharmaceutical Resources
+
+- **RxNorm Documentation**: [NIH RxNorm](https://www.nlm.nih.gov/research/umls/rxnorm/docs/)
+- **OpenFDA API**: [FDA Developer Portal](https://open.fda.gov/apis/)
+- **Drug Interaction Resources**: Clinical pharmacology references
+- **Medical Terminology**: Understanding pharmaceutical nomenclature
+
+Thank you for contributing to MedCheck and helping improve medication safety for everyone! 🚀

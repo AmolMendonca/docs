@@ -1,0 +1,736 @@
+---
+title: "Indian Medications Support"
+description: "Comprehensive support for 45,000+ Indian pharmaceutical products with pricing, manufacturers, and advanced composition analysis"
+---
+
+## Overview
+
+MedCheck provides unparalleled support for Indian medications, addressing a critical gap in the global drug interaction checking landscape. With over 45,000 Indian pharmaceutical products in our database, MedCheck offers comprehensive coverage of the Indian pharmaceutical market.
+
+<Info>
+  **Unique Coverage**: MedCheck is one of the few drug interaction checkers that provides comprehensive support for Indian medications, including pricing information, manufacturer details, and composition analysis.
+</Info>
+
+## Why Indian Medication Support Matters
+
+### Market Significance
+
+<CardGroup cols={2}>
+  <Card title="Market Size" icon="chart-line">
+    - **$50+ billion** pharmaceutical market
+    - **3rd largest** by volume globally
+    - **60% of global vaccine demand**
+    - **40% of generic drugs** to the US
+  </Card>
+  
+  <Card title="Global Impact" icon="globe">
+    - **Pharmacy of the world** reputation
+    - **200+ countries** served
+    - **Low-cost medications** for developing nations
+    - **Generic drug leadership** worldwide
+  </Card>
+</CardGroup>
+
+### Unique Challenges
+
+<AccordionGroup>
+  <Accordion title="Complex Compositions" icon="flask">
+    **Indian medications often feature:**
+    - Multiple active ingredients in single formulations
+    - Unique combination ratios not found internationally
+    - Traditional medicine integration with modern pharmaceuticals
+    - Regional formulation variations
+    
+    **Example**: 
+    ```
+    "Zerodol-P Tablet" contains:
+    - Aceclofenac (100mg) 
+    - Paracetamol (325mg)
+    
+    This specific combination requires specialized parsing.
+    ```
+  </Accordion>
+
+  <Accordion title="Naming Conventions" icon="tag">
+    **Diverse naming patterns:**
+    - Brand names often don't reflect active ingredients
+    - Multiple brands for same generic combinations
+    - Strength information embedded in names
+    - Regional language influences
+    
+    **Examples**:
+    - "Augmentin 625" becomes Amoxycillin + Clavulanic Acid
+    - "Combiflam" becomes Ibuprofen + Paracetamol
+    - "Shelcal" becomes Calcium + Vitamin D3
+  </Accordion>
+
+  <Accordion title="Regulatory Variations" icon="gavel">
+    **Indian-specific considerations:**
+    - Different approval pathways than US/EU
+    - Unique safety profiles and warnings
+    - Distinct manufacturing standards
+    - Price regulations and controls
+  </Accordion>
+</AccordionGroup>
+
+## Database Specifications
+
+### Comprehensive Data Coverage
+
+<Tabs>
+  <Tab title="Medication Database" icon="database">
+    **Database Statistics**:
+    - **45,000+** unique medications
+    - **8,000+** manufacturers
+    - **500+** therapeutic categories
+    - **Monthly updates** from official sources
+    
+    **Data Fields**:
+    ```json
+    {
+      "id": "12345",
+      "name": "Augmentin 625 Duo Tablet",
+      "price(₹)": "223.42",
+      "manufacturer_name": "Glaxo SmithKline Pharmaceuticals Ltd",
+      "type": "allopathy",
+      "pack_size_label": "strip of 10 tablets",
+      "short_composition1": "Amoxycillin (500mg)",
+      "short_composition2": "Clavulanic Acid (125mg)",
+      "is_discontinued": false,
+      "therapeutic_class": "Anti-bacterial",
+      "schedule": "H",
+      "mrp": 248.24
+    }
+    ```
+  </Tab>
+
+  <Tab title="Pricing Information" icon="indian-rupee">
+    **Comprehensive Pricing Data**:
+    - **Current market prices** in INR
+    - **MRP (Maximum Retail Price)** information
+    - **Pack size** details for accurate cost calculation
+    - **Price per unit** calculations
+    
+    **Price Analysis Features**:
+    - Compare prices across different pack sizes
+    - Identify cost-effective alternatives
+    - Track price trends over time
+    - Calculate cost per day of therapy
+    
+    **Example Pricing Display**:
+    ```
+    Augmentin 625 Duo Tablet
+    ├── Strip of 10 tablets: ₹223.42
+    ├── Per tablet: ₹22.34
+    ├── MRP: ₹248.24
+    └── Savings: ₹24.82 (10% off MRP)
+    ```
+  </Tab>
+
+  <Tab title="Manufacturer Details" icon="industry">
+    **Complete Manufacturer Information**:
+    - **Company names** and registration details
+    - **Manufacturing locations** across India
+    - **Quality certifications** (WHO-GMP, FDA approvals)
+    - **Export markets** and international presence
+    
+    **Top Indian Pharmaceutical Companies**:
+    - Sun Pharmaceutical Industries Ltd
+    - Dr. Reddy's Laboratories Ltd
+    - Cipla Ltd
+    - Lupin Ltd
+    - Aurobindo Pharma Ltd
+    - Torrent Pharmaceuticals Ltd
+    - Glaxo SmithKline Pharmaceuticals Ltd
+    - Abbott India Ltd
+    
+    **Quality Indicators**:
+    - FDA-approved manufacturing facilities
+    - WHO prequalification status
+    - European/US market authorizations
+    - International quality certifications
+  </Tab>
+</Tabs>
+
+## Advanced Composition Analysis
+
+### Multi-Component Parsing
+
+<AccordionGroup>
+  <Accordion title="Complex Combination Recognition" icon="puzzle">
+    **Parsing Capabilities**:
+    
+    **Simple Combinations**:
+    ```
+    Input: "Paracetamol + Caffeine Tablet"
+    Output: ["Paracetamol", "Caffeine"]
+    ```
+    
+    **Strength-Specified Combinations**:
+    ```
+    Input: "Paracetamol (500mg) + Caffeine (65mg)"
+    Output: [
+      {name: "Paracetamol", strength: "500mg"},
+      {name: "Caffeine", strength: "65mg"}
+    ]
+    ```
+    
+    **Complex Multi-Drug Formulations**:
+    ```
+    Input: "Amoxycillin (500mg) + Clavulanic Acid (125mg) + Lactobacillus (60 million spores)"
+    Output: [
+      {name: "Amoxycillin", strength: "500mg", type: "antibiotic"},
+      {name: "Clavulanic Acid", strength: "125mg", type: "beta-lactamase inhibitor"},
+      {name: "Lactobacillus", strength: "60 million spores", type: "probiotic"}
+    ]
+    ```
+  </Accordion>
+
+  <Accordion title="Salt and Ester Recognition" icon="atom">
+    **Pharmaceutical Salt Processing**:
+    
+    **Common Indian Pharmaceutical Salts**:
+    ```javascript
+    const indianPharmaSalts = {
+      hydrochloride: ['HCl', 'Hydrochloride', 'Hydrochloric'],
+      sulphate: ['Sulphate', 'Sulfate', 'SO4'],
+      sodium: ['Sodium', 'Na'],
+      potassium: ['Potassium', 'K'],
+      calcium: ['Calcium', 'Ca'],
+      citrate: ['Citrate'],
+      tartrate: ['Tartrate'],
+      maleate: ['Maleate'],
+      fumarate: ['Fumarate'],
+      succinate: ['Succinate'],
+      phosphate: ['Phosphate', 'PO4']
+    };
+    ```
+    
+    **Processing Examples**:
+    ```
+    "Metformin Hydrochloride 500mg" becomes "Metformin"
+    "Amlodipine Besylate 5mg" becomes "Amlodipine"  
+    "Losartan Potassium 50mg" becomes "Losartan"
+    "Calcium Carbonate + Vitamin D3" becomes ["Calcium", "Vitamin D3"]
+    ```
+  </Accordion>
+
+  <Accordion title="Strength Extraction" icon="weight">
+    **Dosage Strength Recognition**:
+    
+    **Supported Units**:
+    - **mg** (milligrams) - most common
+    - **mcg** (micrograms) - for potent drugs
+    - **g** (grams) - for bulk medications  
+    - **IU** (International Units) - for vitamins
+    - **%** (percentage) - for topical preparations
+    - **mL** (milliliters) - for liquid formulations
+    
+    **Complex Strength Patterns**:
+    ```javascript
+    const strengthPatterns = [
+      /(\d+(?:\.\d+)?)\s*mg/gi,           // "500mg", "2.5 mg"
+      /(\d+(?:\.\d+)?)\s*mcg/gi,          // "25mcg", "1.5 mcg"  
+      /(\d+(?:\.\d+)?)\s*g/gi,            // "1g", "0.5 g"
+      /(\d+(?:\.\d+)?)\s*%/gi,            // "2%", "0.1 %"
+      /(\d+(?:\.\d+)?)\s*iu/gi,           // "400IU", "1000 IU"
+      /(\d+(?:\.\d+)?)\s*million/gi,      // "60 million spores"
+      /(\d+(?:\.\d+)?)\s*billion/gi       // "2 billion CFU"
+    ];
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### Generic Name Mapping
+
+<AccordionGroup>
+  <Accordion title="International Equivalence" icon="arrows-cross">
+    **Generic Name Standardization**:
+    
+    **Common Mappings**:
+    ```javascript
+    const indianToInternational = {
+      // Different spellings
+      'amoxycillin': 'amoxicillin',
+      'paracetamol': 'acetaminophen',
+      'lignocaine': 'lidocaine',
+      'adrenaline': 'epinephrine',
+      
+      // Brand to generic
+      'brufen': 'ibuprofen',
+      'crocin': 'paracetamol',
+      'disprin': 'aspirin',
+      'dart': 'diclofenac',
+      
+      // Combination mappings
+      'combiflam': ['ibuprofen', 'paracetamol'],
+      'voveran': 'diclofenac',
+      'volini': 'diclofenac'
+    };
+    ```
+    
+    **Confidence Scoring for Mappings**:
+    - **High Confidence**: Exact generic name matches
+    - **Medium Confidence**: Known brand-generic relationships  
+    - **Low Confidence**: Phonetic or partial matches
+  </Accordion>
+
+  <Accordion title="Therapeutic Classification" icon="medical">
+    **Indian Therapeutic Categories**:
+    
+    **Major Categories**:
+    - **Anti-infectives** (antibiotics, antivirals, antifungals)
+    - **Cardiovascular** (antihypertensives, cardiac drugs)
+    - **CNS Drugs** (analgesics, psychotropics, anticonvulsants)
+    - **Gastrointestinal** (antacids, anti-diarrheal, laxatives)
+    - **Respiratory** (bronchodilators, expectorants, antihistamines)
+    - **Endocrine** (antidiabetics, thyroid drugs, hormones)
+    - **Musculoskeletal** (NSAIDs, muscle relaxants)
+    - **Dermatological** (topical preparations, antifungals)
+    
+    **Sub-classification Benefits**:
+    - Better interaction prediction
+    - Therapeutic alternatives identification
+    - Class-based contraindication checking
+    - Appropriate dosing guidance
+  </Accordion>
+</AccordionGroup>
+
+## Search and Discovery Features
+
+### Intelligent Search Capabilities
+
+<Tabs>
+  <Tab title="Multi-Modal Search" icon="search">
+    **Search Methods**:
+    
+    **1. Name-Based Search**:
+    ```
+    "augmentin" finds all Augmentin formulations
+    "metformin" finds all metformin-containing products
+    "combiflam" finds ibuprofen + paracetamol combinations
+    ```
+    
+    **2. Composition Search**:
+    ```
+    "amoxycillin" finds all amoxycillin-containing drugs
+    "paracetamol 500" finds 500mg paracetamol formulations
+    "calcium + vitamin d" finds combination products
+    ```
+    
+    **3. Manufacturer Search**:
+    ```
+    "cipla" shows all Cipla manufactured drugs
+    "sun pharma" lists Sun Pharmaceutical products
+    "dr reddy" displays Dr. Reddy's medications
+    ```
+    
+    **4. Therapeutic Search**:
+    ```
+    "antibiotic" lists all antibacterial agents
+    "painkiller" shows analgesic medications
+    "blood pressure" displays antihypertensive drugs
+    ```
+  </Tab>
+
+  <Tab title="Smart Suggestions" icon="lightbulb">
+    **Intelligent Autocomplete**:
+    
+    **Typo Tolerance**:
+    ```
+    "augmantin" suggests "Augmentin"
+    "paracetmol" suggests "Paracetamol"
+    "ibuprohan" suggests "Ibuprofen"
+    ```
+    
+    **Phonetic Matching**:
+    ```
+    "sefixime" suggests "Cefixime"
+    "azithromysin" suggests "Azithromycin"
+    "monteleukast" suggests "Montelukast"
+    ```
+    
+    **Contextual Suggestions**:
+    ```
+    After selecting "Paracetamol":
+    - Suggests "Ibuprofen" (common combination)
+    - Suggests "Caffeine" (common adjuvant)
+    - Suggests "Tramadol" (pain management)
+    ```
+  </Tab>
+
+  <Tab title="Advanced Filtering" icon="filter">
+    **Search Filters**:
+    
+    **By Price Range**:
+    ```
+    Under ₹50 | ₹50-₹100 | ₹100-₹200 | ₹200+ 
+    ```
+    
+    **By Pack Size**:
+    ```
+    Single strips | Multi-pack | Bottles | Vials
+    ```
+    
+    **By Manufacturer**:
+    ```
+    Top 50 pharma companies | MNC | Indian | Generic
+    ```
+    
+    **By Prescription Status**:
+    ```
+    OTC | Schedule H | Schedule X | Narcotic
+    ```
+    
+    **By Therapeutic Class**:
+    ```
+    Antibiotics | Analgesics | Antidiabetics | etc.
+    ```
+  </Tab>
+</Tabs>
+
+## Interaction Analysis for Indian Medications
+
+### Generic-Based Analysis
+
+<AccordionGroup>
+  <Accordion title="Cross-Database Interaction Checking" icon="database">
+    **Process Flow**:
+    
+    1. **Composition Extraction**: Parse Indian medication compositions
+    2. **Generic Identification**: Extract active pharmaceutical ingredients
+    3. **International Mapping**: Map to global generic names
+    4. **Interaction Lookup**: Search RxNorm and OpenFDA databases
+    5. **Result Integration**: Combine findings with Indian-specific data
+    
+    **Example Process**:
+    ```
+    Indian Med: "Augmentin 625 Duo Tablet"
+    ↓
+    Composition: "Amoxycillin (500mg) + Clavulanic Acid (125mg)"
+    ↓  
+    Generics: ["Amoxicillin", "Clavulanic Acid"]
+    ↓
+    International Lookup: "Amoxicillin/Clavulanate"
+    ↓
+    Interaction Check: Against other medications
+    ```
+  </Accordion>
+
+  <Accordion title="Indian-Specific Interaction Patterns" icon="flag">
+    **Unique Considerations**:
+    
+    **Common Indian Combinations**:
+    - **Paracetamol + Ibuprofen**: Popular pain relief combination
+    - **Calcium + Vitamin D3**: Bone health supplements
+    - **Amoxycillin + Clavulanic Acid**: Enhanced antibiotic efficacy
+    - **Domperidone + Paracetamol**: Nausea prevention with analgesia
+    
+    **Traditional Medicine Integration**:
+    - Ayurvedic-allopathic combinations
+    - Herbal adjuvants in modern formulations
+    - Traditional strength ratios and preparations
+    
+    **Regulatory-Specific Interactions**:
+    - Schedule-based contraindications
+    - Indian prescribing guidelines
+    - Local safety warnings and advisories
+  </Accordion>
+
+  <Accordion title="Confidence Adjustments" icon="chart-line">
+    **Indian Medication Confidence Factors**:
+    
+    **High Confidence**:
+    - Exact generic name matches in international databases
+    - Well-established Indian pharmaceutical companies
+    - WHO-GMP certified manufacturing
+    - Extensive clinical use data
+    
+    **Medium Confidence**:
+    - Partial generic matches requiring interpretation
+    - Newer or regional manufacturers
+    - Limited international reference data
+    - Unique Indian formulation combinations
+    
+    **Low Confidence**:
+    - Complex multi-component formulations
+    - Traditional medicine components
+    - Insufficient international data
+    - Novel combination ratios
+    
+    **Adjustment Algorithm**:
+    ```javascript
+    function adjustConfidenceForIndianMed(baseConfidence, medication) {
+      let adjustedConfidence = baseConfidence;
+      
+      // Boost for established manufacturers
+      if (medication.manufacturer.isWHOApproved) {
+        adjustedConfidence += 0.1;
+      }
+      
+      // Boost for simple compositions  
+      if (medication.activeIngredients.length <= 2) {
+        adjustedConfidence += 0.05;
+      }
+      
+      // Reduce for complex combinations
+      if (medication.activeIngredients.length > 3) {
+        adjustedConfidence -= 0.1;
+      }
+      
+      return Math.min(1.0, Math.max(0.0, adjustedConfidence));
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Price and Economic Analysis
+
+### Cost-Effectiveness Features
+
+<CardGroup cols={2}>
+  <Card title="Price Comparison" icon="scales">
+    **Comparative Analysis**:
+    - Compare prices across different brands
+    - Identify generic alternatives
+    - Calculate cost per treatment course
+    - Show savings potential
+  </Card>
+  
+  <Card title="Economic Insights" icon="chart-pie">
+    **Cost Analytics**:
+    - Price trends over time
+    - Manufacturer price positioning
+    - Market availability analysis
+    - Affordability assessments
+  </Card>
+</CardGroup>
+
+### Sample Price Analysis
+
+<Tabs>
+  <Tab title="Brand Comparison">
+    **Paracetamol 500mg (10 tablets)**:
+    ```
+    Crocin (GSK)        ₹15.20  (₹1.52/tablet)
+    Dolo-650 (Micro)    ₹12.80  (₹1.28/tablet)  
+    Paracip (Cipla)     ₹8.50   (₹0.85/tablet)
+    Generic (Various)   ₹5.00   (₹0.50/tablet)
+    
+    Savings with generic: ₹10.20 (67% less than brand)
+    ```
+  </Tab>
+
+  <Tab title="Treatment Cost">
+    **7-Day Antibiotic Course**:
+    ```
+    Augmentin 625 (GSK)
+    ├── Brand: ₹223.42 (10 tablets)
+    ├── Course: 2 tablets/day × 7 days = 14 tablets
+    ├── Total cost: ₹312.79
+    
+    Amoxyclav 625 (Generic)  
+    ├── Generic: ₹89.50 (10 tablets)
+    ├── Course: 14 tablets needed
+    ├── Total cost: ₹125.30
+    
+    Savings: ₹187.49 (60% reduction)
+    ```
+  </Tab>
+
+  <Tab title="Monthly Therapy">
+    **Diabetes Management (30 days)**:
+    ```
+    Metformin 500mg (Twice daily)
+    
+    Glycomet (USV)      ₹24.50 × 2 = ₹49.00
+    Metformin (Generic) ₹12.20 × 2 = ₹24.40
+    
+    Monthly savings: ₹24.60
+    Annual savings: ₹295.20
+    ```
+  </Tab>
+</Tabs>
+
+## Quality and Safety Information
+
+### Manufacturer Quality Indicators
+
+<AccordionGroup>
+  <Accordion title="Certification Standards" icon="certificate">
+    **Quality Certifications**:
+    - **WHO-GMP**: World Health Organization Good Manufacturing Practices
+    - **US FDA**: Food and Drug Administration approvals
+    - **EU GMP**: European Good Manufacturing Practices
+    - **ISO 9001**: Quality management systems
+    - **NABL**: National Accreditation Board for Testing
+    
+    **Quality Scoring**:
+    ```javascript
+    function calculateQualityScore(manufacturer) {
+      let score = 0;
+      
+      if (manufacturer.certifications.includes('WHO-GMP')) score += 30;
+      if (manufacturer.certifications.includes('US-FDA')) score += 25;
+      if (manufacturer.certifications.includes('EU-GMP')) score += 20;
+      if (manufacturer.certifications.includes('ISO-9001')) score += 15;
+      if (manufacturer.certifications.includes('NABL')) score += 10;
+      
+      return Math.min(100, score);
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Export Market Presence" icon="globe">
+    **International Market Access**:
+    - **Regulated Markets**: US, EU, Canada, Australia
+    - **Semi-Regulated Markets**: Brazil, South Africa, Mexico
+    - **Emerging Markets**: Africa, Southeast Asia, Latin America
+    
+    **Market Presence Indicators**:
+    ```
+    High Global Presence:
+    ├── US FDA approved facilities
+    ├── EU marketing authorizations  
+    ├── WHO prequalification
+    └── 50+ export countries
+    
+    Medium Global Presence:
+    ├── Selected regulatory approvals
+    ├── Regional market focus
+    └── 20-50 export countries
+    
+    Local/Regional Focus:
+    ├── Domestic market primary
+    ├── Limited export presence
+    └── <20 export countries
+    ```
+  </Accordion>
+
+  <Accordion title="Regulatory Compliance" icon="gavel">
+    **Indian Regulatory Framework**:
+    - **CDSCO**: Central Drugs Standard Control Organization
+    - **State Drug Controllers**: Regional oversight
+    - **Pharmacovigilance**: Adverse event monitoring
+    - **Price Control**: NPPA price regulations
+    
+    **Compliance Indicators**:
+    - Manufacturing license validity
+    - GMP compliance certificates
+    - Product registration status
+    - Recall history and actions
+    - Pharmacovigilance compliance
+  </Accordion>
+</AccordionGroup>
+
+## Usage Patterns and Analytics
+
+### Indian Medication Trends
+
+<Info>
+  **Popular Medication Categories** in India:
+  
+  - **Analgesics**: Paracetamol, Ibuprofen combinations
+  - **Antibiotics**: Amoxycillin, Azithromycin formulations
+  - **Antidiabetics**: Metformin, Glimepiride combinations
+  - **Cardiovascular**: Amlodipine, Atenolol formulations
+  - **Respiratory**: Salbutamol, Montelukast preparations
+</Info>
+
+### Regional Preferences
+
+<CardGroup cols={2}>
+  <Card title="North India" icon="map">
+    **Popular Brands**:
+    - Ranbaxy (now Sun Pharma)
+    - Dr. Reddy's Laboratories
+    - Cipla formulations
+    - Local generic manufacturers
+  </Card>
+  
+  <Card title="South India" icon="map">
+    **Market Leaders**:
+    - Lupin Limited
+    - Aurobindo Pharma
+    - Hetero Drugs
+    - Regional pharmaceutical companies
+  </Card>
+</CardGroup>
+
+## Future Enhancements
+
+### Planned Improvements
+
+<AccordionGroup>
+  <Accordion title="Enhanced Data Integration" icon="database">
+    **Upcoming Features**:
+    - Real-time price updates from pharmacies
+    - Availability tracking across Indian states
+    - Prescription pattern analysis
+    - Therapeutic substitution recommendations
+  </Accordion>
+
+  <Accordion title="AI-Powered Insights" icon="brain">
+    **Machine Learning Applications**:
+    - Predictive pricing models
+    - Demand forecasting
+    - Quality score optimization
+    - Personalized recommendations
+  </Accordion>
+
+  <Accordion title="Integration Expansions" icon="plug">
+    **Extended Connectivity**:
+    - Hospital formulary integration
+    - Pharmacy management systems
+    - Insurance coverage databases
+    - Telemedicine platforms
+  </Accordion>
+</AccordionGroup>
+
+## Support for Healthcare Providers
+
+### Clinical Decision Support
+
+<Warning>
+  **For Healthcare Professionals**: MedCheck's Indian medication data supports clinical decision-making but should always be used in conjunction with professional medical judgment and current prescribing guidelines.
+</Warning>
+
+**Clinical Utilities**:
+- Formulary management for Indian hospitals
+- Cost-effective prescribing decisions
+- Generic substitution guidance
+- Patient affordability assessments
+- Regulatory compliance checking
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card
+    title="Search Indian Medications"
+    icon="search"
+    href="/features/drug-search"
+  >
+    Learn advanced search techniques for Indian pharmaceuticals
+  </Card>
+  <Card
+    title="Interaction Analysis"
+    icon="triangle-exclamation"
+    href="/features/interaction-detection"
+  >
+    Understand how Indian medications are analyzed for interactions
+  </Card>
+  <Card
+    title="User Guide"
+    icon="book-open"
+    href="/guides/getting-started"
+  >
+    Complete guide to using MedCheck effectively
+  </Card>
+  <Card
+    title="API Reference"
+    icon="code"
+    href="/api-reference/indian-database"
+  >
+    Technical documentation for Indian medication database
+  </Card>
+</CardGroup>

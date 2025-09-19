@@ -1,68 +1,127 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "MedCheck - Drug Interaction Checker",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#DC2626",
+    "light": "#EF4444",
+    "dark": "#B91C1C"
   },
   "favicon": "/favicon.svg",
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Overview",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Getting Started",
             "pages": [
               "index",
               "quickstart",
-              "development"
+              "installation"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Features",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
-            ]
-          },
-          {
-            "group": "Writing content",
-            "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
-            ]
-          },
-          {
-            "group": "AI tools",
-            "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "features/overview",
+              "features/drug-search",
+              "features/interaction-detection",
+              "features/indian-medications"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "Architecture",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "System Design",
             "pages": [
-              "api-reference/introduction"
+              "architecture/overview",
+              "architecture/data-flow",
+              "architecture/components"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Technical Implementation",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "technical/algorithms",
+              "technical/data-sources",
+              "technical/caching-strategy"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "User Guides",
+        "groups": [
+          {
+            "group": "Usage",
+            "pages": [
+              "guides/getting-started",
+              "guides/adding-medications",
+              "guides/understanding-results",
+              "guides/troubleshooting"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "guides/confidence-scoring",
+              "guides/methodology",
+              "guides/limitations"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "External APIs",
+            "pages": [
+              "api-reference/introduction",
+              "api-reference/rxnorm",
+              "api-reference/openfda",
+              "api-reference/indian-database"
+            ]
+          },
+          {
+            "group": "Internal Services",
+            "pages": [
+              "api-reference/search-service",
+              "api-reference/interaction-service",
+              "api-reference/generic-mapping"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Development",
+        "groups": [
+          {
+            "group": "Setup",
+            "pages": [
+              "development/environment",
+              "development/dependencies",
+              "development/configuration"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "development/contributing",
+              "development/code-standards",
+              "development/testing"
+            ]
+          },
+          {
+            "group": "Deployment",
+            "pages": [
+              "development/build-process",
+              "development/docker",
+              "development/production"
             ]
           }
         ]
@@ -71,14 +130,14 @@
     "global": {
       "anchors": [
         {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
+          "anchor": "Live Demo",
+          "href": "https://www.medsure.info",
+          "icon": "globe"
         },
         {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
+          "anchor": "GitHub",
+          "href": "https://github.com/AmolMendonca/medication-interactions-ind",
+          "icon": "github"
         }
       ]
     }
@@ -90,14 +149,18 @@
   "navbar": {
     "links": [
       {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
+        "label": "Live Demo",
+        "href": "https://www.medsure.info"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/AmolMendonca/medication-interactions-ind"
       }
     ],
     "primary": {
       "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
+      "label": "Try MedCheck",
+      "href": "https://www.medsure.info"
     }
   },
   "contextual": {
@@ -114,9 +177,7 @@
   },
   "footer": {
     "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
+      "github": "https://github.com/AmolMendonca/medication-interactions-ind"
     }
   }
 }

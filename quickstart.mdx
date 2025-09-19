@@ -1,80 +1,263 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quick Start Guide"
+description: "Get started with MedCheck in 3 simple steps - from installation to your first drug interaction check"
 ---
 
-## Get started in three steps
+## Quick Start with MedCheck
 
-Get your documentation site running locally and make your first customization.
+Get MedCheck running and perform your first drug interaction check in under 5 minutes.
 
-### Step 1: Set up your local environment
+<Steps>
+  <Step title="Clone and Install">
+    Get the MedCheck source code and install dependencies.
+    
+    ```bash Terminal
+    git clone https://github.com/AmolMendonca/medication-interactions-ind.git
+    cd medication-interactions-ind
+    npm install
+    ```
+  </Step>
+
+  <Step title="Start Development Server">
+    Launch the application locally.
+    
+    ```bash Terminal
+    npm run dev
+    ```
+    
+    The application will be available at `http://localhost:5173`
+  </Step>
+
+  <Step title="Try Your First Interaction Check">
+    1. Open your browser to `http://localhost:5173`
+    2. Search for "Warfarin" and add it to your medication list
+    3. Search for "Aspirin" and add it as well
+    4. View the interaction results showing a **Major** severity warning
+  </Step>
+</Steps>
+
+<iframe
+  src="https://www.medsure.info"
+  width="100%"
+  height="600"
+  frameBorder="0"
+  title="MedCheck Live Demo"
+></iframe>
+
+## Understanding Your First Results
+
+When you add Warfarin and Aspirin, you'll see:
+
+<Warning>
+  **Major Interaction Detected**
+  
+  Warfarin + Aspirin may increase bleeding risk. This combination requires careful monitoring and potential dosage adjustments.
+</Warning>
+
+### What MedCheck Shows You
 
 <AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
+  <Accordion title="Severity Level" icon="triangle-exclamation">
+    - **🔴 Major**: Potentially dangerous - avoid or use with extreme caution
+    - **🟡 Moderate**: Use with caution and monitoring  
+    - **🟢 Minor**: Monitor for effects
+    - **⚪ None**: No significant interaction detected
   </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
+
+  <Accordion title="Confidence Score" icon="chart-bar">
+    - **High**: Based on ≥50 adverse event reports + clinical data
+    - **Medium**: Based on ≥20 reports + some clinical evidence
+    - **Low**: Limited data available, use additional sources
+  </Accordion>
+
+  <Accordion title="Data Sources" icon="database">
+    - **RxNorm**: Curated interaction database from NIH
+    - **OpenFDA**: Real-world adverse event analysis
+    - **Generic Mapping**: Cross-database ingredient matching
   </Accordion>
 </AccordionGroup>
 
-### Step 2: Deploy your changes
+## Try Different Medication Types
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+### International Medications
+```
+Search: "Metformin"
+Source: RxNorm Database (US/International)
+```
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+### Indian Medications  
+```
+Search: "Augmentin 625"
+Source: Indian Medicine Database (45,000+ medications)
+Generic: Amoxycillin + Clavulanic Acid
+```
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+### Generic Names
+```
+Search: "Ibuprofen"
+Matches: Both branded and generic formulations
+```
 
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
+## Common Use Cases
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Polypharmacy Management" icon="pills">
+    Check multiple medications for elderly patients or complex conditions.
+    
+    **Example**: Diabetes + Heart Disease + Hypertension medications
+  </Card>
+  
+  <Card title="New Prescription Review" icon="prescription-bottle-medical">
+    Verify safety before adding new medications to existing regimens.
+    
+    **Example**: Adding antibiotics to chronic medications
+  </Card>
+  
+  <Card title="OTC Drug Safety" icon="store">
+    Check over-the-counter medications against prescriptions.
+    
+    **Example**: Cold medicine + prescription medications
+  </Card>
+  
+  <Card title="Travel Medicine" icon="plane">
+    Verify international medication equivalents and interactions.
+    
+    **Example**: Indian generic vs. US brand name drugs
+  </Card>
 </CardGroup>
 
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
+## Understanding the Interface
+
+### Search Functionality
+- **Real-time suggestions** appear as you type
+- **Debounced search** (300ms) prevents excessive API calls
+- **Dual-source results** show both international and Indian medications
+- **Generic name extraction** automatically identifies active ingredients
+
+### Medication List
+- **Automatic interaction checking** when 2+ medications are added
+- **One-click removal** with the ❌ button
+- **Real-time updates** as you modify your list
+- **Persistent state** during your session
+
+### Results Display
+- **Color-coded severity** for quick visual assessment
+- **Detailed descriptions** explain the interaction mechanism
+- **Confidence indicators** show data reliability
+- **Source attribution** identifies where information comes from
+
+## Sample Interaction Scenarios
+
+<Tabs>
+  <Tab title="High-Risk Combination">
+    **Warfarin + Aspirin**
+    
+    - **Severity**: Major 🔴
+    - **Mechanism**: Additive anticoagulant effects
+    - **Risk**: Increased bleeding
+    - **Recommendation**: Avoid or use with extreme caution
+  </Tab>
+  
+  <Tab title="Moderate Risk">
+    **Lisinopril + Ibuprofen**
+    
+    - **Severity**: Moderate 🟡  
+    - **Mechanism**: NSAIDs reduce ACE inhibitor effectiveness
+    - **Risk**: Reduced blood pressure control
+    - **Recommendation**: Monitor blood pressure closely
+  </Tab>
+  
+  <Tab title="Indian Medication">
+    **Augmentin + Warfarin**
+    
+    - **Severity**: Moderate 🟡
+    - **Source**: Generic mapping (Amoxycillin + Warfarin)
+    - **Mechanism**: Antibiotic may enhance anticoagulant effect
+    - **Recommendation**: Monitor INR closely
+  </Tab>
+</Tabs>
+
+## Next Steps
+
+<Tip>
+  **Ready to explore more?** Now that you've seen MedCheck in action, dive deeper into its capabilities.
+</Tip>
+
+<CardGroup cols={2}>
+  <Card
+    title="Complete User Guide"
+    icon="book-open"
+    href="/guides/getting-started"
+  >
+    Learn all features and advanced usage patterns
+  </Card>
+  
+  <Card
+    title="Technical Architecture"
+    icon="diagram-project"
+    href="/architecture/overview"
+  >
+    Understand how MedCheck works under the hood
+  </Card>
+  
+  <Card
+    title="API Documentation"
+    icon="code"
+    href="/api-reference/introduction"
+  >
+    Explore the APIs and services powering MedCheck
+  </Card>
+  
+  <Card
+    title="Contribute"
+    icon="users"
+    href="/development/contributing"
+  >
+    Help improve MedCheck for everyone
+  </Card>
+</CardGroup>
+
+## Troubleshooting Quick Start
+
+<AccordionGroup>
+  <Accordion title="Application Won't Start" icon="exclamation-triangle">
+    **Check Node.js version:**
+    ```bash
+    node --version  # Should be 18.0.0+
+    ```
+    
+    **Clear cache and reinstall:**
+    ```bash
+    rm -rf node_modules package-lock.json
+    npm install
+    ```
+  </Accordion>
+
+  <Accordion title="Search Not Working" icon="search">
+    **Common causes:**
+    - Network connectivity issues
+    - API rate limiting (wait a moment)
+    - Browser cache (try hard refresh: Ctrl+F5)
+    
+    **Check browser console** for any error messages.
+  </Accordion>
+
+  <Accordion title="No Interactions Showing" icon="question-circle">
+    **Verify:**
+    - You have 2 or more medications added
+    - Medications are recognized (check for typos)
+    - Try common combinations like "Warfarin + Aspirin"
+    
+    Some medication pairs genuinely have no interactions.
+  </Accordion>
+</AccordionGroup>
+
+## Support
+
+<Card
+  title="Need Help?"
+  icon="headset"
+  href="https://github.com/AmolMendonca/medication-interactions-ind/issues"
+>
+  Open an issue on GitHub for support, bug reports, or feature requests.
+</Card>

@@ -1,0 +1,324 @@
+---
+title: "Installation & Setup"
+description: "Get MedCheck running locally in under 5 minutes with step-by-step installation instructions"
+---
+
+## Prerequisites
+
+Before installing MedCheck, ensure you have the following installed on your system:
+
+<CardGroup cols={3}>
+  <Card title="Node.js" icon="node-js">
+    **Version 18.0.0 or higher**
+    
+    Download from [nodejs.org](https://nodejs.org/)
+  </Card>
+  <Card title="npm" icon="npm">
+    **Version 8.0.0 or higher**
+    
+    Comes bundled with Node.js
+  </Card>
+  <Card title="Git" icon="git-alt">
+    **Latest version**
+    
+    For cloning the repository
+  </Card>
+</CardGroup>
+
+## Quick Installation
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/AmolMendonca/medication-interactions-ind.git
+cd medication-interactions-ind
+```
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+### 3. Start Development Server
+
+```bash
+npm run dev
+```
+
+### 4. Open in Browser
+
+Navigate to `http://localhost:5173` to view the application.
+
+<Success>
+  🎉 **Congratulations!** MedCheck is now running locally on your machine.
+</Success>
+
+## Detailed Setup Guide
+
+### Environment Configuration
+
+MedCheck works out of the box without any API keys, but you can create an environment file for custom configurations:
+
+```bash
+# Create environment file (optional)
+cp .env.example .env
+```
+
+**Environment Variables:**
+
+```env
+# Optional: Custom API endpoints
+VITE_RXNORM_BASE_URL=https://rxnav.nlm.nih.gov/REST
+VITE_OPENFDA_BASE_URL=https://api.fda.gov/drug/event.json
+
+# Optional: Rate limiting configurations
+VITE_SEARCH_DEBOUNCE_MS=300
+VITE_CACHE_EXPIRY_MS=86400000
+```
+
+### Verify Installation
+
+Check that all dependencies are correctly installed:
+
+```bash
+# Check Node.js version
+node --version
+
+# Check npm version
+npm --version
+
+# Verify project dependencies
+npm list --depth=0
+```
+
+### Development Scripts
+
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start development server with hot reload |
+| `npm run build` | Create production build |
+| `npm run preview` | Preview production build locally |
+| `npm run lint` | Run ESLint for code quality |
+
+## Production Build
+
+### Building for Production
+
+```bash
+# Create optimized production build
+npm run build
+```
+
+The build artifacts will be stored in the `dist/` directory.
+
+### Preview Production Build
+
+```bash
+# Preview the production build locally
+npm run preview
+```
+
+### Analyze Bundle Size
+
+```bash
+# Analyze bundle size and dependencies
+npm run analyze
+```
+
+## Docker Setup (Optional)
+
+For containerized deployment, use the provided Docker configuration:
+
+### Using Docker
+
+```bash
+# Build Docker image
+docker build -t medcheck .
+
+# Run container
+docker run -p 3000:80 medcheck
+```
+
+### Docker Compose
+
+Create a `docker-compose.yml` file:
+
+```yaml
+version: '3.8'
+services:
+  medcheck:
+    build: .
+    ports:
+      - "3000:80"
+    environment:
+      - NODE_ENV=production
+```
+
+Run with:
+
+```bash
+docker-compose up -d
+```
+
+## Troubleshooting
+
+### Common Issues
+
+<AccordionGroup>
+  <Accordion title="Port Already in Use" icon="exclamation-circle">
+    **Error**: `EADDRINUSE: address already in use :::5173`
+    
+    **Solution**: 
+    ```bash
+    # Kill process using port 5173
+    lsof -ti:5173 | xargs kill -9
+    
+    # Or use a different port
+    npm run dev -- --port 3000
+    ```
+  </Accordion>
+
+  <Accordion title="Node Version Issues" icon="node-js">
+    **Error**: `The engine "node" is incompatible with this module`
+    
+    **Solution**: 
+    ```bash
+    # Check your Node.js version
+    node --version
+    
+    # Update to Node.js 18+ using nvm
+    nvm install 18
+    nvm use 18
+    ```
+  </Accordion>
+
+  <Accordion title="Module Not Found" icon="search">
+    **Error**: `Cannot resolve dependency`
+    
+    **Solution**: 
+    ```bash
+    # Clear npm cache and reinstall
+    npm cache clean --force
+    rm -rf node_modules package-lock.json
+    npm install
+    ```
+  </Accordion>
+
+  <Accordion title="Build Failures" icon="hammer">
+    **Error**: Build process fails
+    
+    **Solution**: 
+    ```bash
+    # Check for linting errors
+    npm run lint
+    
+    # Fix auto-fixable issues
+    npm run lint -- --fix
+    
+    # Clear build cache
+    rm -rf dist
+    npm run build
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## System Requirements
+
+### Minimum Requirements
+
+- **RAM**: 4GB minimum, 8GB recommended
+- **Storage**: 1GB free space
+- **CPU**: Dual-core processor
+- **OS**: Windows 10+, macOS 10.14+, or Linux
+
+### Browser Support
+
+MedCheck supports all modern browsers:
+
+- **Chrome** 88+
+- **Firefox** 85+  
+- **Safari** 14+
+- **Edge** 88+
+
+## Development Environment
+
+### Recommended IDE Setup
+
+- **Visual Studio Code** with the following extensions:
+  - ES7+ React/Redux/React-Native snippets
+  - Prettier - Code formatter
+  - ESLint
+  - Tailwind CSS IntelliSense
+
+### Code Quality Tools
+
+MedCheck uses several tools to maintain code quality:
+
+```bash
+# Run linting
+npm run lint
+
+# Auto-fix linting issues
+npm run lint:fix
+
+# Format code with Prettier
+npm run format
+
+# Type checking (if using TypeScript)
+npm run type-check
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card
+    title="User Guide"
+    icon="book-open"
+    href="/guides/getting-started"
+  >
+    Learn how to use MedCheck effectively
+  </Card>
+  <Card
+    title="Architecture"
+    icon="diagram-project"
+    href="/architecture/overview"
+  >
+    Understand the system architecture
+  </Card>
+  <Card
+    title="API Reference"
+    icon="code"
+    href="/api-reference/introduction"
+  >
+    Explore the API documentation
+  </Card>
+  <Card
+    title="Contributing"
+    icon="users"
+    href="/development/contributing"
+  >
+    Contribute to the project
+  </Card>
+</CardGroup>
+
+## Support
+
+Need help with installation? 
+
+<CardGroup cols={2}>
+  <Card
+    title="GitHub Issues"
+    icon="github"
+    href="https://github.com/AmolMendonca/medication-interactions-ind/issues"
+  >
+    Report bugs or request features
+  </Card>
+  <Card
+    title="Documentation"
+    icon="book"
+    href="/guides/troubleshooting"
+  >
+    Check our troubleshooting guide
+  </Card>
+</CardGroup>

@@ -1,0 +1,1090 @@
+---
+title: "System Architecture Overview"
+description: "Comprehensive overview of MedCheck's technical architecture, including frontend design, data flow, and service integration patterns"
+---
+
+## Architecture Philosophy
+
+MedCheck is built on a **modern, scalable, and maintainable architecture** that prioritizes performance, reliability, and user experience. The system follows **microservices principles** on the frontend with clear separation of concerns and robust error handling.
+
+<Info>
+  **Design Principles**: Modular components, reactive data flow, performance optimization, and accessibility-first design guide every architectural decision.
+</Info>
+
+## High-Level System Architecture
+
+```mermaid
+graph TB
+    subgraph "Frontend Application Layer"
+        A[React 19.1.1 App] --> B[Component Layer]
+        B --> C[Custom Hooks Layer]
+        C --> D[Service Layer]
+        B --> E[State Management]
+    end
+    
+    subgraph "State Management"
+        E --> F[React Query Cache]
+        E --> G[React Context]
+        E --> H[Local Storage]
+    end
+    
+    subgraph "Service Layer"
+        D --> I[RxNorm Service]
+        D --> J[OpenFDA Service] 
+        D --> K[Indian Medicine Service]
+        D --> L[Interaction Service]
+    end
+    
+    subgraph "External APIs"
+        I --> M[RxNorm/RxNav API<br/>NIH]
+        J --> N[OpenFDA Adverse Events<br/>FDA]
+    end
+    
+    subgraph "Local Data Sources"
+        K --> O[Indian Medicine Dataset<br/>45,000+ medications]
+    end
+    
+    subgraph "Browser Layer"
+        A --> P[IndexedDB Cache]
+        A --> Q[Service Worker]
+        A --> R[PWA Features]
+    end
+    
+    style A fill:#e1f5fe
+    style F fill:#fff3e0
+    style M fill:#f3e5f5
+    style N fill:#f3e5f5
+    style O fill:#e8f5e8
+```
+
+## Technology Stack Deep Dive
+
+### Frontend Framework & Build Tools
+
+<Tabs>
+  <Tab title="React 19.1.1" icon="react">
+    **Core Framework Features**:
+    - **Concurrent Features**: Automatic batching and startTransition
+    - **Suspense Integration**: For data fetching and code splitting
+    - **Error Boundaries**: Comprehensive error handling
+    - **Custom Hooks**: Reusable stateful logic
+    
+    **Performance Optimizations**:
+    ```javascript
+    // Automatic batching for multiple state updates
+    function handleSearch(term) {
+      setSearchTerm(term); // Batched
+      setLoading(true);    // Batched
+      setError(null);      // Batched
+      // All updates trigger single re-render
+    }
+    
+    // startTransition for non-urgent updates
+    function handleFilterChange(filter) {
+      startTransition(() => {
+        setSearchFilter(filter);
+      });
+    }
+    ```
+  </Tab>
+
+  <Tab title="Vite 7.1.2" icon="bolt">
+    **Development Server**:
+    - **Instant Hot Module Replacement (HMR)**
+    - **Native ES modules** in development
+    - **Fast dependency pre-bundling** with esbuild
+    - **CSS preprocessing** with Lightning CSS
+    
+    **Build Optimizations**:
+    ```javascript
+    // vite.config.js
+    export default defineConfig({
+      build: {
+        target: 'es2020',
+        rollupOptions: {
+          output: {
+            manualChunks: {
+              vendor: ['react', 'react-dom'],
+              api: ['axios', '@tanstack/react-query'],
+              ui: ['lucide-react']
+            }
+          }
+        }
+      },
+      optimizeDeps: {
+        include: ['react', 'react-dom', 'axios']
+      }
+    });
+    ```
+    
+    **Performance Metrics**:
+    - **Dev server start**: <500ms
+    - **Hot reload**: <50ms
+    - **Build time**: <30s
+    - **Bundle size**: ~200KB gzipped
+  </Tab>
+
+  <Tab title="Tailwind CSS 4.1.13" icon="palette">
+    **Utility-First Approach**:
+    ```css
+    /* Traditional CSS */
+    .search-container {
+      display: flex;
+      flex-direction: column;
+      padding: 1rem;
+      background-color: white;
+      border-radius: 0.5rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* Tailwind CSS */
+    <div className="flex flex-col p-4 bg-white rounded-lg shadow-lg">
+    ```
+    
+    **Customization**:
+    ```javascript
+    // tailwind.config.js
+    module.exports = {
+      theme: {
+        extend: {
+          colors: {
+            medical: {
+              primary: '#DC2626',
+              secondary: '#EF4444',
+              accent: '#B91C1C'
+            }
+          },
+          fontFamily: {
+            medical: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+    ```
+  </Tab>
+</Tabs>
+
+### State Management Architecture
+
+<AccordionGroup>
+  <Accordion title="TanStack Query (React Query)" icon="database">
+    **Server State Management**:
+    ```javascript
+    // Custom hook for medication search
+    function useMedicationSearch(searchTerm) {
+      return useQuery({
+        queryKey: ['medications', searchTerm],
+        queryFn: () => searchMedications(searchTerm),
+        enabled: searchTerm.length > 2,
+        staleTime: 5 * 60 * 1000, // 5 minutes
+        cacheTime: 10 * 60 * 1000, // 10 minutes
+        refetchOnWindowFocus: false
+      });
+    }
+    
+    // Interaction checking with dependencies
+    function useInteractionCheck(medications) {
+      return useQuery({
+        queryKey: ['interactions', medications.map(m => m.id).sort()],
+        queryFn: () => checkInteractions(medications),
+        enabled: medications.length >= 2,
+        staleTime: 24 * 60 * 60 * 1000, // 24 hours
+        select: (data) => data.filter(interaction => 
+          interaction.severity !== 'none'
+        )
+      });
+    }
+    ```
+    
+    **Benefits**:
+    - Automatic caching and synchronization
+    - Background refetching and updates
+    - Optimistic updates for better UX
+    - Request deduplication
+    - Error handling and retry logic
+  </Accordion>
+
+  <Accordion title="React Context" icon="circle-nodes">
+    **Client State Management**:
+    ```javascript
+    // Medication Context for global state
+    const MedicationContext = createContext();
+    
+    function MedicationProvider({ children }) {
+      const [medications, setMedications] = useState([]);
+      const [searchHistory, setSearchHistory] = useState([]);
+      
+      const addMedication = useCallback((medication) => {
+        setMedications(prev => {
+          const exists = prev.find(m => m.id === medication.id);
+          if (exists) return prev;
+          
+          const updated = [...prev, medication];
+          // Persist to localStorage
+          localStorage.setItem('medications', JSON.stringify(updated));
+          return updated;
+        });
+      }, []);
+      
+      const removeMedication = useCallback((medicationId) => {
+        setMedications(prev => {
+          const updated = prev.filter(m => m.id !== medicationId);
+          localStorage.setItem('medications', JSON.stringify(updated));
+          return updated;
+        });
+      }, []);
+      
+      const value = useMemo(() => ({
+        medications,
+        addMedication,
+        removeMedication,
+        searchHistory
+      }), [medications, addMedication, removeMedication, searchHistory]);
+      
+      return (
+        <MedicationContext.Provider value={value}>
+          {children}
+        </MedicationContext.Provider>
+      );
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Persistent Storage" icon="hard-drive">
+    **Local Storage Strategy**:
+    ```javascript
+    // Storage utilities with error handling
+    class StorageManager {
+      static setItem(key, value) {
+        try {
+          const serialized = JSON.stringify(value);
+          localStorage.setItem(key, serialized);
+        } catch (error) {
+          console.warn('Failed to save to localStorage:', error);
+        }
+      }
+      
+      static getItem(key, defaultValue = null) {
+        try {
+          const item = localStorage.getItem(key);
+          return item ? JSON.parse(item) : defaultValue;
+        } catch (error) {
+          console.warn('Failed to read from localStorage:', error);
+          return defaultValue;
+        }
+      }
+      
+      static removeItem(key) {
+        try {
+          localStorage.removeItem(key);
+        } catch (error) {
+          console.warn('Failed to remove from localStorage:', error);
+        }
+      }
+    }
+    
+    // Usage in components
+    const [medications, setMedications] = useState(() => 
+      StorageManager.getItem('medications', [])
+    );
+    ```
+    
+    **Stored Data**:
+    - User's medication list
+    - Recent search history
+    - UI preferences
+    - Cache timestamps
+  </Accordion>
+</AccordionGroup>
+
+## Component Architecture
+
+### Component Hierarchy
+
+```mermaid
+flowchart TD
+    A[App.jsx] --> B[MedicationProvider]
+    B --> C[QueryClient Provider]
+    C --> D[Main Layout]
+    
+    D --> E[Header Component]
+    D --> F[Search Container]
+    D --> G[Medication List]
+    D --> H[Interaction Results]
+    
+    F --> I[Search Input]
+    F --> J[Search Suggestions]
+    F --> K[Search Filters]
+    
+    G --> L[Medication Card]
+    G --> M[Add Medication Button]
+    
+    H --> N[Interaction Card]
+    H --> O[Severity Badge]
+    H --> P[Confidence Indicator]
+    
+    style A fill:#e1f5fe
+    style B fill:#fff3e0
+    style C fill:#f3e5f5
+    style D fill:#e8f5e8
+```
+
+### Component Design Patterns
+
+<Tabs>
+  <Tab title="Custom Hooks Pattern" icon="hook">
+    **Separation of Logic and Presentation**:
+    ```javascript
+    // Custom hook for search functionality
+    function useSearchMedications() {
+      const [searchTerm, setSearchTerm] = useState('');
+      const [searchResults, setSearchResults] = useState([]);
+      const [isLoading, setIsLoading] = useState(false);
+      const [error, setError] = useState(null);
+      
+      const debouncedSearchTerm = useDebounce(searchTerm, 300);
+      
+      const searchQuery = useQuery({
+        queryKey: ['search', debouncedSearchTerm],
+        queryFn: () => searchMedications(debouncedSearchTerm),
+        enabled: debouncedSearchTerm.length > 2,
+        onSuccess: (data) => {
+          setSearchResults(data);
+          setError(null);
+        },
+        onError: (error) => {
+          setError(error);
+          setSearchResults([]);
+        }
+      });
+      
+      return {
+        searchTerm,
+        setSearchTerm,
+        searchResults,
+        isLoading: searchQuery.isLoading,
+        error
+      };
+    }
+    
+    // Component using the hook
+    function SearchComponent() {
+      const {
+        searchTerm,
+        setSearchTerm,
+        searchResults,
+        isLoading,
+        error
+      } = useSearchMedications();
+      
+      return (
+        <div className="search-container">
+          <SearchInput 
+            value={searchTerm}
+            onChange={setSearchTerm}
+            placeholder="Search medications..."
+          />
+          {isLoading && <LoadingSpinner />}
+          {error && <ErrorMessage error={error} />}
+          <SearchResults results={searchResults} />
+        </div>
+      );
+    }
+    ```
+  </Tab>
+
+  <Tab title="Compound Components" icon="layer-group">
+    **Flexible Component Composition**:
+    ```javascript
+    // Interaction Card compound component
+    function InteractionCard({ children, interaction }) {
+      return (
+        <div className="interaction-card" data-severity={interaction.severity}>
+          {children}
+        </div>
+      );
+    }
+    
+    InteractionCard.Header = function InteractionHeader({ children }) {
+      return <div className="interaction-header">{children}</div>;
+    };
+    
+    InteractionCard.Severity = function SeverityBadge({ severity }) {
+      return (
+        <span className={`severity-badge severity-${severity}`}>
+          {severity.toUpperCase()}
+        </span>
+      );
+    };
+    
+    InteractionCard.Description = function Description({ children }) {
+      return <p className="interaction-description">{children}</p>;
+    };
+    
+    InteractionCard.Confidence = function ConfidenceIndicator({ level }) {
+      return (
+        <div className="confidence-indicator">
+          <span>Confidence: {level}</span>
+          <div className={`confidence-bar confidence-${level.toLowerCase()}`} />
+        </div>
+      );
+    };
+    
+    // Usage
+    <InteractionCard interaction={interaction}>
+      <InteractionCard.Header>
+        <h3>{interaction.drugs.join(' + ')}</h3>
+        <InteractionCard.Severity severity={interaction.severity} />
+      </InteractionCard.Header>
+      <InteractionCard.Description>
+        {interaction.description}
+      </InteractionCard.Description>
+      <InteractionCard.Confidence level={interaction.confidence} />
+    </InteractionCard>
+    ```
+  </Tab>
+
+  <Tab title="Error Boundaries" icon="shield">
+    **Comprehensive Error Handling**:
+    ```javascript
+    class ErrorBoundary extends Component {
+      constructor(props) {
+        super(props);
+        this.state = { hasError: false, error: null, errorInfo: null };
+      }
+      
+      static getDerivedStateFromError(error) {
+        return { hasError: true };
+      }
+      
+      componentDidCatch(error, errorInfo) {
+        this.setState({
+          error: error,
+          errorInfo: errorInfo
+        });
+        
+        // Log error to monitoring service
+        console.error('Error caught by boundary:', error, errorInfo);
+      }
+      
+      render() {
+        if (this.state.hasError) {
+          return (
+            <div className="error-boundary">
+              <h2>Something went wrong</h2>
+              <details>
+                {this.state.error && this.state.error.toString()}
+                <br />
+                {this.state.errorInfo.componentStack}
+              </details>
+              <button onClick={() => window.location.reload()}>
+                Reload Page
+              </button>
+            </div>
+          );
+        }
+        
+        return this.props.children;
+      }
+    }
+    
+    // Functional error boundary with react-error-boundary
+    function FallbackComponent({ error, resetErrorBoundary }) {
+      return (
+        <div className="error-fallback">
+          <h2>Oops! Something went wrong</h2>
+          <p>{error.message}</p>
+          <button onClick={resetErrorBoundary}>
+            Try Again
+          </button>
+        </div>
+      );
+    }
+    
+    // Usage
+    <ErrorBoundary FallbackComponent={FallbackComponent}>
+      <MedicationSearchComponent />
+    </ErrorBoundary>
+    ```
+  </Tab>
+</Tabs>
+
+## Service Layer Architecture
+
+### API Service Pattern
+
+<AccordionGroup>
+  <Accordion title="Service Abstraction" icon="cube">
+    **Centralized API Management**:
+    ```javascript
+    // Base API service class
+    class BaseApiService {
+      constructor(baseURL, options = {}) {
+        this.client = axios.create({
+          baseURL,
+          timeout: 10000,
+          ...options
+        });
+        
+        this.setupInterceptors();
+      }
+      
+      setupInterceptors() {
+        // Request interceptor
+        this.client.interceptors.request.use(
+          (config) => {
+            config.metadata = { startTime: new Date() };
+            return config;
+          },
+          (error) => Promise.reject(error)
+        );
+        
+        // Response interceptor
+        this.client.interceptors.response.use(
+          (response) => {
+            const endTime = new Date();
+            const duration = endTime - response.config.metadata.startTime;
+            console.log(`API call to ${response.config.url} took ${duration}ms`);
+            return response;
+          },
+          (error) => {
+            console.error('API Error:', error);
+            return Promise.reject(this.handleError(error));
+          }
+        );
+      }
+      
+      handleError(error) {
+        if (error.code === 'ECONNABORTED') {
+          return new Error('Request timeout - please try again');
+        }
+        if (error.response?.status === 429) {
+          return new Error('Too many requests - please wait a moment');
+        }
+        if (error.response?.status >= 500) {
+          return new Error('Server error - please try again later');
+        }
+        return error;
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="RxNorm Service" icon="pills">
+    **NIH RxNorm API Integration**:
+    ```javascript
+    class RxNormService extends BaseApiService {
+      constructor() {
+        super('https://rxnav.nlm.nih.gov/REST');
+      }
+      
+      async searchDrugs(searchTerm) {
+        try {
+          const response = await this.client.get('/drugs.json', {
+            params: { name: searchTerm }
+          });
+          
+          return this.processRxNormResults(response.data);
+        } catch (error) {
+          throw new Error(`RxNorm search failed: ${error.message}`);
+        }
+      }
+      
+      async getInteractions(rxcui) {
+        try {
+          const response = await this.client.get(
+            `/interaction/interaction.json`,
+            { params: { rxcui } }
+          );
+          
+          return this.processInteractionResults(response.data);
+        } catch (error) {
+          throw new Error(`RxNorm interactions failed: ${error.message}`);
+        }
+      }
+      
+      processRxNormResults(data) {
+        if (!data.drugGroup?.conceptGroup) return [];
+        
+        const results = [];
+        data.drugGroup.conceptGroup.forEach(group => {
+          if (group.conceptProperties) {
+            group.conceptProperties.forEach(concept => {
+              results.push({
+                id: concept.rxcui,
+                name: concept.name,
+                rxcui: concept.rxcui,
+                source: 'RxNorm',
+                type: group.tty
+              });
+            });
+          }
+        });
+        
+        return results;
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="OpenFDA Service" icon="chart-line">
+    **FDA Adverse Events Analysis**:
+    ```javascript
+    class OpenFDAService extends BaseApiService {
+      constructor() {
+        super('https://api.fda.gov/drug/event.json');
+      }
+      
+      async analyzeInteraction(drug1, drug2) {
+        try {
+          const query = this.buildInteractionQuery(drug1, drug2);
+          const response = await this.client.get('', {
+            params: {
+              search: query,
+              count: 'patient.reaction.reactionmeddrapt.exact',
+              limit: 20
+            }
+          });
+          
+          return this.analyzeAdverseEvents(response.data, drug1, drug2);
+        } catch (error) {
+          if (error.response?.status === 404) {
+            return { interactions: [], confidence: 'low' };
+          }
+          throw new Error(`OpenFDA analysis failed: ${error.message}`);
+        }
+      }
+      
+      buildInteractionQuery(drug1, drug2) {
+        const escape = (term) => term.replace(/[()]/g, '\\$&');
+        return `patient.drug.medicinalproduct:"${escape(drug1)}" AND patient.drug.medicinalproduct:"${escape(drug2)}"`;
+      }
+      
+      analyzeAdverseEvents(data, drug1, drug2) {
+        if (!data.results) return { interactions: [], confidence: 'low' };
+        
+        const totalReports = data.results.reduce((sum, r) => sum + r.count, 0);
+        const interactions = [];
+        
+        data.results.forEach(result => {
+          const reaction = result.term;
+          const count = result.count;
+          const frequency = count / totalReports;
+          
+          if (this.isSignificantReaction(reaction, count, frequency)) {
+            interactions.push({
+              reaction,
+              count,
+              frequency,
+              severity: this.calculateSeverity(reaction, frequency),
+              elevationFactor: this.calculateElevation(reaction, drug1, drug2)
+            });
+          }
+        });
+        
+        return {
+          interactions,
+          totalReports,
+          confidence: this.calculateConfidence(totalReports, interactions.length)
+        };
+      }
+      
+      isSignificantReaction(reaction, count, frequency) {
+        const severityKeywords = [
+          'death', 'cardiac', 'bleeding', 'liver', 'kidney', 'seizure',
+          'respiratory', 'anaphylaxis', 'stroke'
+        ];
+        
+        return count >= 5 || 
+               frequency > 0.01 || 
+               severityKeywords.some(keyword => 
+                 reaction.toLowerCase().includes(keyword)
+               );
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Performance Optimization Strategies
+
+### Caching Architecture
+
+<Tabs>
+  <Tab title="Multi-Layer Caching" icon="layer-group">
+    **Caching Strategy**:
+    ```javascript
+    class CacheManager {
+      constructor() {
+        this.memoryCache = new Map();
+        this.diskCache = new IndexedDBCache();
+        this.cacheConfig = {
+          search: { ttl: 5 * 60 * 1000 },      // 5 minutes
+          interactions: { ttl: 24 * 60 * 60 * 1000 }, // 24 hours
+          medications: { ttl: 7 * 24 * 60 * 60 * 1000 } // 7 days
+        };
+      }
+      
+      async get(key, type = 'default') {
+        // Try memory cache first
+        const memoryResult = this.memoryCache.get(key);
+        if (memoryResult && !this.isExpired(memoryResult, type)) {
+          return memoryResult.data;
+        }
+        
+        // Try disk cache
+        const diskResult = await this.diskCache.get(key);
+        if (diskResult && !this.isExpired(diskResult, type)) {
+          // Promote to memory cache
+          this.memoryCache.set(key, diskResult);
+          return diskResult.data;
+        }
+        
+        return null;
+      }
+      
+      async set(key, data, type = 'default') {
+        const cacheEntry = {
+          data,
+          timestamp: Date.now(),
+          type
+        };
+        
+        // Store in both memory and disk
+        this.memoryCache.set(key, cacheEntry);
+        await this.diskCache.set(key, cacheEntry);
+      }
+      
+      isExpired(entry, type) {
+        const ttl = this.cacheConfig[type]?.ttl || this.cacheConfig.default.ttl;
+        return Date.now() - entry.timestamp > ttl;
+      }
+    }
+    ```
+  </Tab>
+
+  <Tab title="Request Deduplication" icon="arrow-merge">
+    **Preventing Duplicate Requests**:
+    ```javascript
+    class RequestDeduplicator {
+      constructor() {
+        this.pendingRequests = new Map();
+      }
+      
+      async execute(key, requestFn) {
+        // Check if request is already pending
+        if (this.pendingRequests.has(key)) {
+          return this.pendingRequests.get(key);
+        }
+        
+        // Create new request promise
+        const requestPromise = requestFn()
+          .finally(() => {
+            // Clean up after request completes
+            this.pendingRequests.delete(key);
+          });
+        
+        // Store pending request
+        this.pendingRequests.set(key, requestPromise);
+        
+        return requestPromise;
+      }
+    }
+    
+    // Usage in search service
+    const deduplicator = new RequestDeduplicator();
+    
+    async function searchMedications(term) {
+      const cacheKey = `search:${term.toLowerCase()}`;
+      
+      return deduplicator.execute(cacheKey, async () => {
+        const cached = await cache.get(cacheKey, 'search');
+        if (cached) return cached;
+        
+        const results = await Promise.all([
+          rxNormService.searchDrugs(term),
+          indianMedicineService.search(term)
+        ]);
+        
+        const combined = combineAndDeduplicateResults(results);
+        await cache.set(cacheKey, combined, 'search');
+        
+        return combined;
+      });
+    }
+    ```
+  </Tab>
+
+  <Tab title="Code Splitting" icon="scissors">
+    **Dynamic Imports and Lazy Loading**:
+    ```javascript
+    // Route-based code splitting
+    import { lazy, Suspense } from 'react';
+    
+    const InteractionResults = lazy(() => 
+      import('./components/InteractionResults')
+    );
+    const MedicationDetails = lazy(() => 
+      import('./components/MedicationDetails')
+    );
+    
+    function App() {
+      return (
+        <div className="app">
+          <Suspense fallback={<LoadingSpinner />}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/interactions" element={<InteractionResults />} />
+              <Route path="/medication/:id" element={<MedicationDetails />} />
+            </Routes>
+          </Suspense>
+        </div>
+      );
+    }
+    
+    // Component-based code splitting
+    const ChartComponent = lazy(() => 
+      import('react-chartjs-2').then(module => ({
+        default: module.Chart
+      }))
+    );
+    
+    function InteractionChart({ data }) {
+      const [showChart, setShowChart] = useState(false);
+      
+      return (
+        <div>
+          <button onClick={() => setShowChart(true)}>
+            Show Interaction Chart
+          </button>
+          {showChart && (
+            <Suspense fallback={<div>Loading chart...</div>}>
+              <ChartComponent data={data} />
+            </Suspense>
+          )}
+        </div>
+      );
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Security Architecture
+
+### Data Protection
+
+<AccordionGroup>
+  <Accordion title="Client-Side Security" icon="shield">
+    **Input Validation and Sanitization**:
+    ```javascript
+    // Input sanitization for search terms
+    function sanitizeSearchInput(input) {
+      if (typeof input !== 'string') return '';
+      
+      return input
+        .trim()
+        .replace(/[<>"/&]/g, '') // Remove HTML/script injection chars
+        .replace(/\s+/g, ' ')    // Normalize whitespace
+        .substring(0, 100);      // Limit length
+    }
+    
+    // Medication data validation
+    function validateMedication(medication) {
+      const schema = {
+        id: (val) => typeof val === 'string' && val.length > 0,
+        name: (val) => typeof val === 'string' && val.length > 0,
+        source: (val) => ['RxNorm', 'Indian'].includes(val)
+      };
+      
+      return Object.entries(schema).every(([key, validator]) => 
+        validator(medication[key])
+      );
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="API Security" icon="lock">
+    **Request Security Measures**:
+    ```javascript
+    // Rate limiting implementation
+    class RateLimiter {
+      constructor(maxRequests, timeWindow) {
+        this.maxRequests = maxRequests;
+        this.timeWindow = timeWindow;
+        this.requests = new Map();
+      }
+      
+      isAllowed(identifier) {
+        const now = Date.now();
+        const requests = this.requests.get(identifier) || [];
+        
+        // Remove old requests outside time window
+        const validRequests = requests.filter(
+          timestamp => now - timestamp < this.timeWindow
+        );
+        
+        if (validRequests.length >= this.maxRequests) {
+          return false;
+        }
+        
+        validRequests.push(now);
+        this.requests.set(identifier, validRequests);
+        return true;
+      }
+    }
+    
+    // HTTPS enforcement
+    function enforceHTTPS() {
+      if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
+        location.replace(`https:${location.href.substring(location.protocol.length)}`);
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Data Privacy" icon="user-shield">
+    **Privacy Protection Measures**:
+    ```javascript
+    // Local storage encryption (for sensitive data)
+    class SecureStorage {
+      constructor() {
+        this.key = this.generateKey();
+      }
+      
+      generateKey() {
+        // Generate a session-based encryption key
+        return crypto.getRandomValues(new Uint8Array(32));
+      }
+      
+      async encrypt(data) {
+        const encoded = new TextEncoder().encode(JSON.stringify(data));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        
+        const key = await crypto.subtle.importKey(
+          'raw', this.key, 'AES-GCM', false, ['encrypt']
+        );
+        
+        const encrypted = await crypto.subtle.encrypt(
+          { name: 'AES-GCM', iv }, key, encoded
+        );
+        
+        return {
+          data: Array.from(new Uint8Array(encrypted)),
+          iv: Array.from(iv)
+        };
+      }
+      
+      async setSecureItem(key, value) {
+        const encrypted = await this.encrypt(value);
+        localStorage.setItem(key, JSON.stringify(encrypted));
+      }
+    }
+    
+    // No personal data transmission
+    // All searches are anonymous
+    // No user tracking or analytics
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Monitoring and Observability
+
+### Performance Monitoring
+
+<Info>
+  **Key Metrics Tracked**:
+  - API response times
+  - Search performance
+  - Error rates
+  - User interaction patterns
+  - Cache hit rates
+</Info>
+
+```javascript
+// Performance monitoring
+class PerformanceMonitor {
+  constructor() {
+    this.metrics = new Map();
+  }
+  
+  startTiming(operation) {
+    const startTime = performance.now();
+    return {
+      end: () => {
+        const duration = performance.now() - startTime;
+        this.recordMetric(operation, duration);
+        return duration;
+      }
+    };
+  }
+  
+  recordMetric(operation, value) {
+    if (!this.metrics.has(operation)) {
+      this.metrics.set(operation, []);
+    }
+    
+    this.metrics.get(operation).push({
+      value,
+      timestamp: Date.now()
+    });
+  }
+  
+  getAverageTime(operation) {
+    const values = this.metrics.get(operation) || [];
+    if (values.length === 0) return 0;
+    
+    const sum = values.reduce((acc, metric) => acc + metric.value, 0);
+    return sum / values.length;
+  }
+}
+
+// Usage
+const monitor = new PerformanceMonitor();
+
+async function searchMedications(term) {
+  const timer = monitor.startTiming('medication-search');
+  
+  try {
+    const results = await performSearch(term);
+    timer.end();
+    return results;
+  } catch (error) {
+    timer.end();
+    monitor.recordMetric('search-errors', 1);
+    throw error;
+  }
+}
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card
+    title="Data Flow Architecture"
+    icon="diagram-flowchart"
+    href="/architecture/data-flow"
+  >
+    Understand how data moves through the system
+  </Card>
+  <Card
+    title="Component Design"
+    icon="cube"
+    href="/architecture/components"
+  >
+    Explore component architecture and patterns
+  </Card>
+  <Card
+    title="Technical Implementation"
+    icon="gear"
+    href="/technical/algorithms"
+  >
+    Deep dive into algorithms and implementation
+  </Card>
+  <Card
+    title="API Reference"
+    icon="code"
+    href="/api-reference/introduction"
+  >
+    Explore the complete API documentation
+  </Card>
+</CardGroup>

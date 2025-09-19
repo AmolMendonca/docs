@@ -1,97 +1,185 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "MedCheck - Drug Interaction Checker"
+description: "A comprehensive drug interaction checker supporting both international and Indian medications with real-time safety analysis"
 ---
 
-## Setting up
+<img
+  className="block dark:hidden"
+  src="/images/hero-light.png"
+  alt="MedCheck Hero Light"
+/>
+<img
+  className="hidden dark:block"
+  src="/images/hero-dark.png"
+  alt="MedCheck Hero Dark"
+/>
 
-Get your documentation site up and running in minutes.
+## Welcome to MedCheck 💊
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
+**MedCheck** is a modern React-based application that helps users identify potential drug interactions by combining multiple authoritative data sources. The application supports both international medications through the RxNorm database and Indian medications through a comprehensive local dataset, providing a unique dual-coverage approach to medication safety.
 
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
+<CardGroup cols={2}>
   <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
+    title="Try MedCheck Live"
+    icon="globe"
+    href="https://www.medsure.info"
   >
-    Edit your docs locally and preview them in real time.
+    Experience MedCheck in action with our live demo featuring real drug interaction checking.
   </Card>
   <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
+    title="View on GitHub"
+    icon="github"
+    href="https://github.com/AmolMendonca/medication-interactions-ind"
   >
-    Customize the design and colors of your site to match your brand.
+    Explore the complete source code, contribute, or fork the project.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
+</CardGroup>
+
+## Key Features
+
+<AccordionGroup>
+  <Accordion title="🔍 Intelligent Drug Search" icon="magnifying-glass">
+    - **Dual-Source Search**: Searches both international (RxNorm) and Indian medication databases simultaneously
+    - **Fuzzy Matching**: Smart search with typo tolerance and synonym recognition
+    - **Auto-Complete**: Real-time suggestions with debounced search (300ms)
+    - **Generic Name Extraction**: Automatically identifies active ingredients from brand names
+  </Accordion>
+
+  <Accordion title="⚠️ Advanced Interaction Detection" icon="triangle-exclamation">
+    - **Multiple Detection Methods**: RxNorm curated interactions, OpenFDA adverse event analysis, and generic name cross-referencing
+    - **Severity Classification**: Major, Moderate, Minor, and None categories with color coding
+    - **Confidence Scoring**: Statistical confidence based on report volume and consistency
+    - **Real-Time Analysis**: Automatic interaction checking as medications are added
+  </Accordion>
+
+  <Accordion title="🇮🇳 Indian Medication Support" icon="flag">
+    - **Comprehensive Database**: 45,000+ Indian medications with pricing information
+    - **Manufacturer Information**: Complete pharmaceutical company details
+    - **Generic Mapping**: Advanced extraction of active ingredients from compositions
+    - **Price Transparency**: Current Indian market prices in INR
+  </Accordion>
+
+  <Accordion title="📊 Evidence-Based Reporting" icon="chart-line">
+    - **FDA Adverse Events**: Analysis of real-world safety reports from FAERS database
+    - **Statistical Analysis**: Elevation factors and frequency comparisons
+    - **Detailed Descriptions**: User-friendly explanations of potential interactions
+    - **Source Attribution**: Clear methodology and data source identification
+  </Accordion>
+</AccordionGroup>
+
+## Problem Statement
+
+Drug interactions are a significant cause of adverse events and hospitalizations. Traditional interaction checkers often:
+
+- Focus primarily on US/European medications
+- Miss regional medication variants  
+- Rely on limited data sources
+- Lack real-world adverse event analysis
+
+## Our Solution
+
+MedCheck addresses these gaps by:
+
+- **Hybrid Database Approach**: Combining RxNorm (US) with Indian medication data
+- **Real-World Evidence**: Using FDA adverse event reports for interaction analysis  
+- **Smart Generic Mapping**: Extracting active ingredients for cross-database compatibility
+- **Modern UX**: Clean, responsive interface with real-time feedback
+
+## Quick Start
+
+<CardGroup cols={3}>
+  <Card
+    title="Installation"
+    icon="download"
+    href="/installation"
   >
-    Organize your docs to help users find what they need and succeed with your product.
+    Get MedCheck running locally in under 5 minutes.
   </Card>
   <Card
-    title="API documentation"
-    icon="terminal"
+    title="User Guide"
+    icon="book-open"
+    href="/guides/getting-started"
+  >
+    Learn how to use MedCheck effectively for drug interaction checking.
+  </Card>
+  <Card
+    title="API Reference"
+    icon="code"
     href="/api-reference/introduction"
   >
-    Auto-generate API documentation from OpenAPI specifications.
+    Explore the APIs and services that power MedCheck.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Technology Stack
 
-Everything you need to create world-class documentation.
+<CardGroup cols={2}>
+  <Card title="Frontend" icon="react">
+    - **React 19.1.1** - Modern UI library
+    - **Vite 7.1.2** - Fast build tool  
+    - **Tailwind CSS 4.1.13** - Utility-first CSS
+    - **Lucide React** - Modern icons
+  </Card>
+  <Card title="Data & State" icon="database">
+    - **TanStack Query 5.89.0** - Data synchronization
+    - **React Context** - Global state management
+    - **Custom Hooks** - Reusable search logic
+    - **Axios** - HTTP client
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
+## Data Sources
+
+<Tip>
+  MedCheck combines multiple authoritative data sources to provide comprehensive drug interaction analysis:
+</Tip>
+
+- **RxNorm Database** - National Library of Medicine (NIH) for US/international medications
+- **OpenFDA Adverse Events** - FDA Adverse Event Reporting System (FAERS) for real-world safety data  
+- **Indian Medication Database** - 45,000+ Indian medications with pricing and manufacturer details
+
+## Important Medical Disclaimer
+
+<Warning>
+  **MedCheck is a research and educational tool** designed to provide general information about potential drug interactions. This application:
+
+  - **IS NOT** a substitute for professional medical advice
+  - **SHOULD NOT** be used for medical diagnosis or treatment decisions  
+  - **DOES NOT** replace consultation with healthcare providers
+  - **MAY NOT** detect all possible interactions
+
+  **Always consult healthcare professionals** for medical decisions and report any adverse effects to your healthcare provider.
+</Warning>
+
+## Next Steps
+
+<CardGroup cols={2}>
   <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
+    title="Explore Features"
+    icon="compass"
+    href="/features/overview"
   >
-    Use MDX to style your docs pages.
+    Dive deep into MedCheck's powerful features and capabilities.
   </Card>
   <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
+    title="Architecture Overview"
+    icon="diagram-project"
+    href="/architecture/overview"
   >
-    Add sample code to demonstrate how to use your product.
+    Understand the technical architecture and system design.
   </Card>
   <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
+    title="Contributing"
+    icon="users"
+    href="/development/contributing"
   >
-    Display images and other media.
+    Learn how to contribute to the MedCheck project.
   </Card>
   <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
+    title="Deployment"
+    icon="rocket"
+    href="/development/production"
   >
-    Write once and reuse across your docs.
+    Deploy MedCheck to production environments.
   </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+</CardGroup>

@@ -1,0 +1,549 @@
+---
+title: "Getting Started with MedCheck"
+description: "Complete user guide for effectively using MedCheck's drug interaction detection features"
+---
+
+## Welcome to MedCheck
+
+This comprehensive guide will help you get the most out of MedCheck's powerful drug interaction detection capabilities. Whether you're a healthcare professional, researcher, or patient wanting to understand medication safety, this guide covers everything you need to know.
+
+<Info>
+  **Before You Begin**: MedCheck is an educational tool for general information about potential drug interactions. Always consult healthcare professionals for medical decisions.
+</Info>
+
+## Understanding MedCheck's Interface
+
+### Main Components
+
+<CardGroup cols={2}>
+  <Card title="Search Interface" icon="magnifying-glass">
+    **Primary search bar** for finding medications from both international and Indian databases
+  </Card>
+  <Card title="Medication List" icon="list">
+    **Your current medications** with easy add/remove functionality
+  </Card>
+  <Card title="Interaction Results" icon="triangle-exclamation">
+    **Real-time interaction analysis** with severity levels and detailed explanations
+  </Card>
+  <Card title="Information Panels" icon="info">
+    **Detailed medication info** including pricing, manufacturers, and compositions
+  </Card>
+</CardGroup>
+
+### Visual Design Elements
+
+<AccordionGroup>
+  <Accordion title="Color-Coded Severity System" icon="palette">
+    **🔴 Major (Red)**: Potentially dangerous interactions requiring immediate attention
+    
+    **🟡 Moderate (Yellow)**: Caution recommended with monitoring
+    
+    **🟢 Minor (Green)**: Monitor for effects, generally manageable
+    
+    **⚪ None (Gray)**: No significant interaction detected
+  </Accordion>
+
+  <Accordion title="Confidence Indicators" icon="chart-bar">
+    **High Confidence**: ≥50 adverse event reports, strong clinical evidence
+    
+    **Medium Confidence**: 20-49 reports, some clinical support
+    
+    **Low Confidence**: <20 reports, limited data available
+  </Accordion>
+
+  <Accordion title="Source Badges" icon="tag">
+    **RxNorm**: International medications from NIH database
+    
+    **Indian**: Local Indian pharmaceutical database
+    
+    **Generic**: Mapped generic/active ingredients
+  </Accordion>
+</AccordionGroup>
+
+## Step-by-Step Usage Guide
+
+### Step 1: Search for Medications
+
+<Steps>
+  <Step title="Start Typing">
+    Click in the search box and start typing your medication name. You'll see suggestions appear after typing 3+ characters.
+  </Step>
+
+  <Step title="Choose from Suggestions">
+    Select from the dropdown suggestions. Results include both:
+    - **International medications** (RxNorm database)
+    - **Indian medications** (local database with pricing)
+  </Step>
+
+  <Step title="Add to Your List">
+    Click on a medication to add it to your current list. It will appear in the "Your Medications" section.
+  </Step>
+</Steps>
+
+### Search Tips for Better Results
+
+<Tabs>
+  <Tab title="Use Generic Names" icon="dna">
+    **Recommended**: Search using generic/scientific names
+    
+    **Examples**:
+    - ✅ "metformin" instead of "Glucophage"
+    - ✅ "ibuprofen" instead of "Advil"
+    - ✅ "acetaminophen" instead of "Tylenol"
+    
+    **Why**: Generic names provide better cross-database matching and more comprehensive results.
+  </Tab>
+
+  <Tab title="Try Partial Names" icon="scissors">
+    **Strategy**: Start with the first few letters
+    
+    **Examples**:
+    - "metro" → finds Metronidazole, Metoprolol
+    - "amox" → finds Amoxicillin variants
+    - "para" → finds Paracetamol formulations
+    
+    **Benefit**: Discovers related medications you might not have considered.
+  </Tab>
+
+  <Tab title="Regional Variations" icon="globe">
+    **Consider**: Different naming conventions
+    
+    **US vs International**:
+    - Acetaminophen (US) vs Paracetamol (International/India)
+    - Epinephrine (US) vs Adrenaline (International)
+    
+    **Tip**: If your first search doesn't yield results, try alternative spellings or regional variants.
+  </Tab>
+</Tabs>
+
+### Step 2: Review Your Medication List
+
+Once you've added medications, they appear in your list with key information:
+
+<AccordionGroup>
+  <Accordion title="Medication Details" icon="pill">
+    **For Each Medication, You'll See**:
+    - **Primary name** (brand or generic)
+    - **Source badge** (RxNorm or Indian)
+    - **Composition** (for Indian medications)
+    - **Price information** (for Indian medications)
+    - **Manufacturer** (for Indian medications)
+    - **Remove button** (❌) to delete from list
+  </Accordion>
+
+  <Accordion title="Managing Your List" icon="list-check">
+    **Adding More**: Continue searching and adding medications
+    
+    **Removing**: Click the ❌ button next to any medication
+    
+    **Clearing All**: Use the "Clear All" button to start fresh
+    
+    **Persistence**: Your list is saved in your browser session
+  </Accordion>
+</AccordionGroup>
+
+### Step 3: Understanding Interaction Results
+
+Interactions are automatically checked whenever you have 2 or more medications in your list.
+
+#### Interaction Card Components
+
+<Tabs>
+  <Tab title="Header Information" icon="header">
+    **Drug Combination**: Names of the interacting medications
+    
+    **Severity Badge**: Color-coded severity level (Major/Moderate/Minor)
+    
+    **Confidence Score**: Data reliability indicator (High/Medium/Low)
+  </Tab>
+
+  <Tab title="Description Section" icon="text">
+    **Mechanism**: How the interaction occurs pharmacologically
+    
+    **Clinical Effects**: What symptoms or effects to watch for
+    
+    **Risk Assessment**: Likelihood and severity of adverse outcomes
+    
+    **Management**: Recommended monitoring or precautions
+  </Tab>
+
+  <Tab title="Data Sources" icon="database">
+    **Source Attribution**: Which database(s) provided the information
+    
+    **Report Count**: Number of adverse event reports analyzed
+    
+    **Last Updated**: When the interaction data was last refreshed
+    
+    **Methodology**: How the interaction was detected (RxNorm/OpenFDA/Generic mapping)
+  </Tab>
+</Tabs>
+
+## Interpreting Interaction Results
+
+### Severity Levels Explained
+
+<AccordionGroup>
+  <Accordion title="Major Interactions (🔴)" icon="circle-exclamation">
+    **Definition**: Potentially life-threatening or causing serious harm
+    
+    **Examples**:
+    - Warfarin + Aspirin (severe bleeding risk)
+    - MAOIs + SSRIs (serotonin syndrome)
+    - Digoxin + Quinidine (cardiac toxicity)
+    
+    **Action Required**:
+    - ⚠️ **Avoid combination if possible**
+    - 🏥 **Immediate medical consultation**
+    - 📊 **Close monitoring if unavoidable**
+    - 💊 **Consider alternative medications**
+  </Accordion>
+
+  <Accordion title="Moderate Interactions (🟡)" icon="triangle-exclamation">
+    **Definition**: May cause clinically significant effects requiring management
+    
+    **Examples**:
+    - ACE inhibitors + NSAIDs (reduced blood pressure control)
+    - Statins + Fibrates (increased muscle damage risk)
+    - Lithium + Diuretics (increased lithium toxicity)
+    
+    **Action Required**:
+    - 👨‍⚕️ **Discuss with healthcare provider**
+    - 📈 **Monitor for symptoms**
+    - 🔄 **Consider dose adjustments**
+    - ⏰ **Regular follow-up appointments**
+  </Accordion>
+
+  <Accordion title="Minor Interactions (🟢)" icon="circle-info">
+    **Definition**: Usually manageable with monitoring or minor adjustments
+    
+    **Examples**:
+    - Antacids + Antibiotics (reduced absorption)
+    - Caffeine + Stimulants (increased jitteriness)
+    - Iron + Calcium (reduced iron absorption)
+    
+    **Action Required**:
+    - 👀 **Monitor for effects**
+    - ⏰ **Consider timing of doses**
+    - 📝 **Document any symptoms**
+    - 🔍 **Discuss at next appointment**
+  </Accordion>
+</AccordionGroup>
+
+### Confidence Levels Guide
+
+<Tabs>
+  <Tab title="High Confidence" icon="check-circle">
+    **Criteria**:
+    - ≥50 adverse event reports
+    - Multiple data sources agree
+    - Strong clinical evidence
+    - Well-established mechanism
+    
+    **Interpretation**: Very reliable interaction data
+    
+    **Action**: Take seriously and follow recommendations
+  </Tab>
+
+  <Tab title="Medium Confidence" icon="exclamation-circle">
+    **Criteria**:
+    - 20-49 adverse event reports
+    - Some clinical evidence
+    - Plausible mechanism
+    - Moderate data consistency
+    
+    **Interpretation**: Reasonably reliable, but verify with additional sources
+    
+    **Action**: Discuss with healthcare provider, consider additional research
+  </Tab>
+
+  <Tab title="Low Confidence" icon="question-circle">
+    **Criteria**:
+    - <20 adverse event reports
+    - Limited clinical data
+    - Unclear mechanism
+    - Inconsistent findings
+    
+    **Interpretation**: Insufficient data for confident assessment
+    
+    **Action**: Consult healthcare provider, monitor closely, seek additional sources
+  </Tab>
+</Tabs>
+
+## Common Use Cases and Scenarios
+
+### Healthcare Professional Use
+
+<AccordionGroup>
+  <Accordion title="Pre-Prescription Screening" icon="stethoscope">
+    **Scenario**: Checking new prescriptions against existing medications
+    
+    **Workflow**:
+    1. Add patient's current medications to MedCheck
+    2. Add the new prescription being considered
+    3. Review interaction results for severity and confidence
+    4. Use findings to inform prescribing decisions
+    5. Document any identified interactions in patient records
+    
+    **Benefits**: Quick screening before detailed clinical review
+  </Accordion>
+
+  <Accordion title="Patient Education" icon="graduation-cap">
+    **Scenario**: Educating patients about their medications
+    
+    **Workflow**:
+    1. Show patient their medication list in MedCheck
+    2. Explain any detected interactions using visual severity indicators
+    3. Discuss monitoring requirements and warning signs
+    4. Provide printed summary of key interactions
+    5. Schedule appropriate follow-up based on interaction severity
+    
+    **Benefits**: Visual, easy-to-understand interaction information
+  </Accordion>
+
+  <Accordion title="Polypharmacy Management" icon="pills">
+    **Scenario**: Managing multiple medications for complex patients
+    
+    **Workflow**:
+    1. Input all patient medications (including OTC and supplements)
+    2. Review all detected interactions systematically
+    3. Prioritize interventions based on severity and confidence
+    4. Consider medication alternatives for high-risk combinations
+    5. Develop monitoring plans for unavoidable interactions
+    
+    **Benefits**: Comprehensive overview of interaction landscape
+  </Accordion>
+</AccordionGroup>
+
+### Patient and Caregiver Use
+
+<AccordionGroup>
+  <Accordion title="Personal Medication Review" icon="user">
+    **Scenario**: Understanding your own medication interactions
+    
+    **Steps**:
+    1. Gather all medications (prescription, OTC, supplements)
+    2. Add each medication to MedCheck
+    3. Review interaction results with focus on major/moderate severity
+    4. Note any symptoms you've experienced that match interaction warnings
+    5. Prepare questions for your next healthcare appointment
+    
+    **Important**: Never stop medications without consulting your doctor
+  </Accordion>
+
+  <Accordion title="Travel Preparation" icon="plane">
+    **Scenario**: Checking medications before international travel
+    
+    **Workflow**:
+    1. Add your regular medications to MedCheck
+    2. Add any travel-specific medications (anti-malarials, vaccines, etc.)
+    3. Review interactions, especially with new travel medications
+    4. Research local names for your medications using MedCheck's Indian database
+    5. Prepare medication information for customs and local healthcare
+    
+    **Benefits**: Identify potential issues before traveling
+  </Accordion>
+
+  <Accordion title="Emergency Preparation" icon="first-aid">
+    **Scenario**: Preparing medication information for emergencies
+    
+    **Steps**:
+    1. Create comprehensive medication list in MedCheck
+    2. Document all major and moderate interactions
+    3. Note confidence levels and data sources
+    4. Print or screenshot key interaction information
+    5. Share with family members or caregivers
+    
+    **Value**: Critical information available during medical emergencies
+  </Accordion>
+</AccordionGroup>
+
+## Advanced Features and Tips
+
+### Search Optimization
+
+<Tabs>
+  <Tab title="Multi-Drug Combinations" icon="plus">
+    **Indian Combination Drugs**: Many Indian medications contain multiple active ingredients
+    
+    **Examples**:
+    - "Augmentin 625" → Contains Amoxycillin + Clavulanic Acid
+    - "Zerodol-P" → Contains Aceclofenac + Paracetamol
+    
+    **Advantage**: MedCheck automatically extracts and analyzes each component
+  </Tab>
+
+  <Tab title="Generic vs Brand Names" icon="tag">
+    **Strategy**: Search for both brand and generic names
+    
+    **Example Process**:
+    1. Search "Glucophage" (brand name)
+    2. Also search "Metformin" (generic name)
+    3. Compare results and choose most comprehensive
+    
+    **Tip**: Generic names often provide more interaction data
+  </Tab>
+
+  <Tab title="Regional Medication Variants" icon="globe">
+    **Indian Market Focus**: MedCheck excels at Indian medication analysis
+    
+    **Examples**:
+    - "Crocin" (Indian paracetamol brand)
+    - "Combiflam" (ibuprofen + paracetamol combination)
+    - "Shelcal" (calcium + vitamin D3)
+    
+    **Benefits**: Pricing, manufacturer info, and composition details
+  </Tab>
+</Tabs>
+
+### Maximizing Accuracy
+
+<AccordionGroup>
+  <Accordion title="Include All Medications" icon="list">
+    **Complete List**: Include prescription, OTC, supplements, and herbal products
+    
+    **Why Important**: Even "minor" medications can have significant interactions
+    
+    **Examples of Often-Forgotten Items**:
+    - Vitamins and minerals
+    - Herbal supplements
+    - Over-the-counter pain relievers
+    - Antacids and digestive aids
+    - Eye drops and topical medications
+  </Accordion>
+
+  <Accordion title="Check Multiple Sources" icon="arrows-cross">
+    **Cross-Reference**: Use MedCheck alongside other resources
+    
+    **Additional Resources**:
+    - Pharmacist consultation
+    - Drug information databases
+    - Medical literature
+    - Healthcare provider guidance
+    
+    **Strategy**: Use MedCheck for initial screening, then verify critical interactions through professional sources
+  </Accordion>
+
+  <Accordion title="Update Regularly" icon="refresh">
+    **Frequency**: Re-check interactions when medications change
+    
+    **Triggers for Re-checking**:
+    - New prescription added
+    - Medication dose changed
+    - OTC medication started or stopped
+    - Supplement regimen modified
+    - Seasonal medications (allergies, flu prevention)
+  </Accordion>
+</AccordionGroup>
+
+## Troubleshooting and Support
+
+### Common Issues and Solutions
+
+<AccordionGroup>
+  <Accordion title="Medication Not Found" icon="search-minus">
+    **Possible Causes**:
+    - Spelling variations
+    - Regional name differences
+    - Very new or discontinued medications
+    - Non-pharmaceutical products
+    
+    **Solutions**:
+    1. Try alternative spellings or names
+    2. Use generic name instead of brand name
+    3. Search for individual components of combination drugs
+    4. Contact support for missing medications
+  </Accordion>
+
+  <Accordion title="No Interactions Showing" icon="circle-question">
+    **Check These Factors**:
+    - Ensure you have 2+ medications added
+    - Verify medications are recognized (no typos)
+    - Some combinations genuinely have no known interactions
+    - Try well-known interacting pairs to test functionality
+    
+    **Test Combinations**:
+    - Warfarin + Aspirin (should show major interaction)
+    - Metformin + Alcohol (should show moderate interaction)
+  </Accordion>
+
+  <Accordion title="Conflicting Information" icon="scale">
+    **When MedCheck disagrees with other sources**:
+    
+    **Remember**:
+    - Different databases may have different information
+    - Confidence levels indicate data reliability
+    - Clinical context matters for individual patients
+    
+    **Best Practice**: Consult healthcare provider for conflicting information about important interactions
+  </Accordion>
+</AccordionGroup>
+
+### Getting Help
+
+<CardGroup cols={2}>
+  <Card
+    title="Report Issues"
+    icon="bug"
+    href="https://github.com/AmolMendonca/medication-interactions-ind/issues"
+  >
+    Found a bug or incorrect information? Report it on GitHub.
+  </Card>
+  <Card
+    title="Feature Requests"
+    icon="lightbulb"
+    href="https://github.com/AmolMendonca/medication-interactions-ind/issues"
+  >
+    Suggest new features or improvements.
+  </Card>
+  <Card
+    title="Documentation"
+    icon="book"
+    href="/guides/troubleshooting"
+  >
+    Check our troubleshooting guide for common issues.
+  </Card>
+  <Card
+    title="Medical Questions"
+    icon="user-doctor"
+    href="/guides/limitations"
+  >
+    Understand MedCheck's limitations and when to seek professional help.
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<Info>
+  **Ready to dive deeper?** Explore advanced features and learn more about how MedCheck works.
+</Info>
+
+<CardGroup cols={2}>
+  <Card
+    title="Understanding Results"
+    icon="chart-bar"
+    href="/guides/understanding-results"
+  >
+    Deep dive into interpreting interaction results and confidence scores
+  </Card>
+  <Card
+    title="Confidence Scoring"
+    icon="star"
+    href="/guides/confidence-scoring"
+  >
+    Learn how MedCheck calculates and displays confidence levels
+  </Card>
+  <Card
+    title="Methodology"
+    icon="gear"
+    href="/guides/methodology"
+  >
+    Understand the science behind MedCheck's detection algorithms
+  </Card>
+  <Card
+    title="Limitations"
+    icon="triangle-exclamation"
+    href="/guides/limitations"
+  >
+    Important information about what MedCheck can and cannot do
+  </Card>
+</CardGroup>
